@@ -238,6 +238,20 @@ body.it-mode #tlPanel{display:none}
 .it-btns{display:flex;flex-direction:column;gap:6px}
 .it-flow-item{display:flex;gap:6px;align-items:center;background:var(--item);border:1px solid var(--line2);border-radius:8px;padding:6px 7px;margin-bottom:5px;cursor:pointer}
 .it-flow-item.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+/* 1.30.0 — rastreio de conexão (só body.it-mode; os outros modos não mudam) */
+.it-trace{display:flex;gap:8px;align-items:center;margin-top:8px;padding:7px 9px;border:1px solid #ffd166;border-radius:8px;background:var(--item);font-size:11px;line-height:1.45;color:var(--text)}
+.it-trace[hidden]{display:none}
+.it-trace span{flex:1;min-width:0}
+.it-trace button{flex:none;background:transparent;border:1px solid var(--line2);border-radius:5px;color:var(--text-muted);cursor:pointer;padding:3px 7px;font-size:11px}
+body.it-mode.it-tracing .it-flow-item{opacity:.38}
+body.it-mode.it-tracing .it-flow-item.trace-on{opacity:1;border-color:#ffd166;box-shadow:0 0 0 1px #ffd166,0 0 14px rgba(255,209,102,.35)}
+body.it-mode.it-tracing .node{opacity:.35}
+body.it-mode.it-tracing .node.trace-on{opacity:1;box-shadow:0 0 0 2px #ffd166,0 6px 18px rgba(0,0,0,.45)}
+body.it-mode .socket.trace-on{box-shadow:0 0 0 3px #ffd166,0 0 12px #ffd166;background:#ffd166}
+body.it-mode .socket.trace-src{box-shadow:0 0 0 3px #fff,0 0 16px #ffd166;background:#ffd166;animation:itTracePulse 1s ease-in-out infinite}
+@keyframes itTracePulse{50%{transform:scale(1.35)}}
+body.it-mode.it-tracing path.link{opacity:.12}
+body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity:1}
 .it-flow-item.bypassed{opacity:.62}
 .it-flow-item .nm{flex:1;min-width:0}
 .it-flow-item .nm b{display:block;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -429,6 +443,7 @@ body.it-mode #tlPanel{display:none}
         <div class="it-sec">
           <h4>Fluxo (até o Output)</h4>
           <div id="itFlow"></div>
+          <div class="it-trace" id="itTraceInfo" hidden></div>
         </div>
         <div class="it-sec">
           <h4>Camadas (Layer Position)</h4>
@@ -605,7 +620,7 @@ body.it-mode #tlPanel{display:none}
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -32562,6 +32577,10 @@ function drawLinks() {
     if (!seen.has(l)) { el.vis.remove(); el.hit.remove(); linkEls.delete(l); }
   }
   drawZipRings();
+  /* 1.30.0: o redesenho apaga as classes dos fios — reaplica o rastreio
+     do Interactive Tools (a classe no body só existe com trace ativo,
+     que só nasce naquele modo; os outros modos nem entram aqui) */
+  if (document.body.classList.contains('it-tracing') && typeof itAplicaTrace === 'function') itAplicaTrace();
 }
 
 // point-to-segment distance
@@ -42829,9 +42848,41 @@ function itBypassValor(def, ins) {
   if (Array.isArray(v)) v = v[0];
   return v == null ? null : v;
 }
+/* 1.30.0 — rastreio de conexão (só Interactive Tools): a partir de um
+   socket (nodeId, io, idx), o caminho completo origem → destino.
+   Para trás segue as entradas principais (itEscolheEntrada); o primeiro
+   passo, vindo de um socket de entrada, é o link daquele socket. Para
+   frente segue TODAS as saídas (grafos ramificados), restringindo o
+   primeiro passo ao socket clicado quando ele é de saída. Devolve os
+   nós em ordem de fluxo, os links envolvidos e se o socket tem ligação. */
+function itRastreia(linkList, nodeId, io, idx, prefDe) {
+  const pref = id => (prefDe ? prefDe(id) : 0);
+  const clicado = io === 'in'
+    ? linkList.find(l => l.to === nodeId && l.input === idx) || null
+    : linkList.find(l => l.from === nodeId && (l.out || 0) === idx) || null;
+  const fios = new Set(), tras = [];
+  let cur = nodeId, guarda = 0;
+  while (cur != null && guarda++ < 10000) {
+    const l = (cur === nodeId && io === 'in') ? clicado : itEscolheEntrada(linkList, cur, pref(cur));
+    if (!l || fios.has(l)) break;
+    fios.add(l); tras.unshift(l.from); cur = l.from;
+  }
+  const frente = [], fila = [nodeId], vistos = new Set([nodeId]);
+  while (fila.length) {
+    const id = fila.shift();
+    for (const l of linkList) {
+      if (l.from !== id) continue;
+      if (id === nodeId && io === 'out' && (l.out || 0) !== idx) continue;
+      fios.add(l);
+      if (!vistos.has(l.to)) { vistos.add(l.to); fila.push(l.to); frente.push(l.to); }
+    }
+  }
+  const nos = [...new Set([...tras, nodeId, ...frente])];
+  return { conectado: !!clicado, nos, fios: [...fios], origem: nos[0], destino: nos[nos.length - 1] };
+}
 /* IT2_PURO_FIM */
 
-let IT = { focusId: null, legacy: null, layerCtx: null, conn: null };   // layerCtx: { lpId, input } — camada em edição contextual · conn: { fromId, outIdx, q, x, y } — painel de conexão aberto
+let IT = { focusId: null, legacy: null, layerCtx: null, conn: null, trace: null };   // layerCtx: { lpId, input } — camada em edição contextual · conn: { fromId, outIdx, q, x, y } — painel de conexão aberto · trace: { nodeId, io, idx } — socket rastreado (1.30.0)
 let itHosted = null;      // { n, body } — o .nbody real do nó, hospedado no painel
 let itPvHome = null;      // lugar original do elemento .preview
 let itMenuHome = null;    // lugar original do #addMenu
@@ -42957,15 +43008,103 @@ function itHostProps(n) {
     body.querySelectorAll('.socket.out').forEach(s => {
       if (s.dataset.itConn) return;
       s.dataset.itConn = '1';
-      s.title = 'Conectar esta saída: escolher destino (existente ou novo)';
+      s.title = 'Rastrear esta saída e conectar: escolher destino (existente ou novo)';
       s.addEventListener('click', e => {
         if (!document.body.classList.contains('it-mode')) return;
         e.preventDefault(); e.stopPropagation();
+        itDefineTrace(n.id, 'out', +s.dataset.idx || 0);   /* 1.30.0: rastreia E abre o painel de sempre */
         itAbrirConexao(n.id, +s.dataset.idx || 0, e.clientX, e.clientY);
       });
     });
+    /* 1.30.0: socket de entrada no painel = rastrear de onde vem */
+    body.querySelectorAll('.socket.in').forEach(s => {
+      if (s.dataset.itTrace) return;
+      s.dataset.itTrace = '1';
+      s.title = 'Rastrear: de onde vem o que chega aqui e para onde continua';
+      s.addEventListener('click', e => {
+        if (!document.body.classList.contains('it-mode')) return;
+        e.preventDefault(); e.stopPropagation();
+        itDefineTrace(n.id, 'in', +s.dataset.idx || 0);
+      });
+    });
+    if (IT.trace) itAplicaTrace();
   }
   else head.append(E('div', 'it-empty', 'Este nó não tem controles.'));
+}
+/* 1.30.0 — rastreio visual de conexão, SÓ no Interactive Tools: clicar
+   num socket (entrada ou saída) destaca o caminho origem → destino nos
+   itens do fluxo, nos nós, nos sockets e nos fios, escurecendo o resto.
+   Some ao clicar fora, com Esc ou ao trocar de modo. Os dados são os
+   links reais do grafo (itRastreia) — nenhum modelo paralelo. */
+let itTraceTimer = 0;
+function itDonoDoSocket(s) {
+  const cartao = s.closest('.node');
+  if (cartao) { for (const n of nodes.values()) if (n.el === cartao) return n.id; return null; }
+  if (s.closest('#itPropsHost') && itHosted) return itHosted.n.id;
+  return null;
+}
+function itMarcaSocket(nodeId, io, idx, classe) {
+  document.querySelectorAll('.socket.' + io).forEach(s => {
+    if ((+s.dataset.idx || 0) !== idx) return;
+    if (itDonoDoSocket(s) === nodeId) s.classList.add(classe);
+  });
+}
+function itLimparTrace() {
+  IT.trace = null;
+  if (itTraceTimer) { clearTimeout(itTraceTimer); itTraceTimer = 0; }
+  itAplicaTrace();
+}
+function itDefineTrace(nodeId, io, idx) {
+  IT.trace = { nodeId, io, idx };
+  if (itTraceTimer) { clearTimeout(itTraceTimer); itTraceTimer = 0; }
+  itAplicaTrace();
+  const r = IT.traceInfo;
+  if (r && !r.conectado) {   /* sem conexão: aviso breve, some sozinho */
+    itTraceTimer = setTimeout(() => {
+      if (IT.trace && IT.trace.nodeId === nodeId && IT.trace.io === io && IT.trace.idx === idx) itLimparTrace();
+    }, 2600);
+  }
+}
+function itAplicaTrace() {
+  const barra = itEl('itTraceInfo');
+  document.querySelectorAll('.trace-on, .trace-src').forEach(el => el.classList.remove('trace-on', 'trace-src'));
+  for (const n of nodes.values()) if (n.el) n.el.classList.remove('trace-on');
+  if (typeof linkEls !== 'undefined' && linkEls) for (const par of linkEls.values()) par.vis.classList.remove('trace-on');
+  const tr = IT.trace;
+  IT.traceInfo = null;
+  if (!tr || !nodes.has(tr.nodeId)) {
+    if (tr) IT.trace = null;
+    document.body.classList.toggle('it-tracing', !!IT.trace);
+    if (barra) { barra.hidden = true; barra.innerHTML = ''; }
+    return;
+  }
+  document.body.classList.add('it-tracing');
+  const prefDe = id => { const nd = nodes.get(id); return nd ? ((NODE_TYPES[nd.type] || {}).preferIn ?? 0) : 0; };
+  const r = itRastreia(links, tr.nodeId, tr.io, tr.idx, prefDe);
+  IT.traceInfo = r;
+  const nosSet = new Set(r.nos);
+  document.querySelectorAll('.it-flow-item[data-nid]').forEach(el => { if (nosSet.has(+el.dataset.nid)) el.classList.add('trace-on'); });
+  for (const n of nodes.values()) if (n.el) n.el.classList.toggle('trace-on', nosSet.has(n.id));
+  for (const l of r.fios) {
+    itMarcaSocket(l.from, 'out', l.out || 0, 'trace-on');
+    itMarcaSocket(l.to, 'in', l.input, 'trace-on');
+    const par = (typeof linkEls !== 'undefined' && linkEls) ? linkEls.get(l) : null;
+    if (par) par.vis.classList.add('trace-on');
+  }
+  itMarcaSocket(tr.nodeId, tr.io, tr.idx, 'trace-src');
+  if (barra) {
+    barra.innerHTML = '';
+    barra.hidden = false;
+    const titulo = id => { const nd = nodes.get(id); return nd ? ((NODE_TYPES[nd.type] || {}).title || nd.type) : '#' + id; };
+    if (!r.conectado) {
+      barra.append(E('span', '', '⚠ Socket sem conexão: ' + titulo(tr.nodeId) + (tr.io === 'in' ? ' · entrada ' + (tr.idx + 1) : ' · saída') + '. Nada está ligado aqui.'));
+    } else {
+      barra.append(E('span', '', '⛓ ' + r.nos.map(titulo).join(' → ') + '   ·   origem: ' + titulo(r.origem) + ' → destino: ' + titulo(r.destino) + '. Clique fora ou Esc para limpar.'));
+    }
+    const bx = E('button', '', '✕'); bx.type = 'button'; bx.title = 'Limpar rastreio (Esc)';
+    bx.addEventListener('click', e => { e.stopPropagation(); itLimparTrace(); });
+    barra.append(bx);
+  }
 }
 function itFlowRender() {
   const box = itEl('itFlow'), todos = itEl('itAllNodes');
@@ -42981,6 +43120,7 @@ function itFlowRender() {
       if (!n) return;
       const def = NODE_TYPES[n.type] || {};
       const item = E('div', 'it-flow-item' + (id === IT.focusId ? ' on' : '') + (n.bypass ? ' bypassed' : ''));
+      item.dataset.nid = String(id);
       item.append(E('span', 'idx', String(i + 1)));
       const nm = E('div', 'nm');
       nm.append(E('b', '', def.title || n.type), E('span', '', n.type + (n.bypass ? ' · bypass' : '')));
@@ -42994,7 +43134,7 @@ function itFlowRender() {
       if (itTemSaida(n)) {
         const bSock = E('button', 'mini', '●'); bSock.type = 'button';
         bSock.title = 'Socket de saída: conectar esta saída a outro nó (existente ou novo)';
-        bSock.addEventListener('click', e => { e.stopPropagation(); itAbrirConexao(id, 0, e.clientX, e.clientY); });
+        bSock.addEventListener('click', e => { e.stopPropagation(); itDefineTrace(id, 'out', 0); itAbrirConexao(id, 0, e.clientX, e.clientY); });
         item.append(bSock);
       }
       if (def.inputs && def.inputs.length && n.type !== 'output') {
@@ -43017,6 +43157,7 @@ function itFlowRender() {
       if (noFluxo.has(n.id)) continue;
       algum = true;
       const item = E('div', 'it-flow-item' + (n.id === IT.focusId ? ' on' : '') + (n.bypass ? ' bypassed' : ''));
+      item.dataset.nid = String(n.id);
       const nm = E('div', 'nm');
       nm.append(E('b', '', itTitulo(n)), E('span', '', n.type + (links.some(l => l.from === n.id || l.to === n.id) ? '' : ' · sem links')));
       item.append(nm);
@@ -43027,7 +43168,7 @@ function itFlowRender() {
       if (itTemSaida(n)) {
         const bSock = E('button', 'mini', '●'); bSock.type = 'button';
         bSock.title = 'Socket de saída: conectar esta saída a outro nó (existente ou novo) — inclusive nós fora desta lista';
-        bSock.addEventListener('click', e => { e.stopPropagation(); itAbrirConexao(n.id, 0, e.clientX, e.clientY); });
+        bSock.addEventListener('click', e => { e.stopPropagation(); itDefineTrace(n.id, 'out', 0); itAbrirConexao(n.id, 0, e.clientX, e.clientY); });
         item.append(bSock);
       }
       item.addEventListener('click', () => itFocus(n.id));
@@ -43038,6 +43179,7 @@ function itFlowRender() {
   const bb = itEl('itBypBtn');
   if (bb && itHosted) bb.classList.toggle('on', !!itHosted.n.bypass);
   itLayersRender();
+  if (IT.trace) itAplicaTrace();   /* 1.30.0: edições no grafo atualizam o rastreio */
 }
 /* 1.17.0 — camadas contextuais: lista as entradas do(s) Layer Position com
    a fonte de cada uma; selecionar uma camada foca a cadeia dela e o botão
@@ -43058,6 +43200,7 @@ function itLayersRender() {
       const l = links.find(x => x.to === lp.id && x.input === i);
       const sel = IT.layerCtx && IT.layerCtx.lpId === lp.id && IT.layerCtx.input === i;
       const item = E('div', 'it-flow-item' + (sel ? ' on' : ''));
+      item.dataset.nid = String(lp.id);
       item.append(E('span', 'idx', String(i + 1)));
       const nm = E('div', 'nm');
       nm.append(E('b', '', layerRotulo(lp, i)), E('span', '', l ? 'fonte: ' + itTitulo(nodes.get(l.from)) : 'vazia'));
@@ -43346,6 +43489,7 @@ function itSetMode(modo, silencioso) {
     requestRender();
     if (!silencioso) setStatus('Interactive Tools: os mesmos nós e controles do editor, em outra organização.');
   } else {
+    if (IT.trace) itLimparTrace();   /* 1.30.0: rastreio é só do modo Interactive */
     itRestauraControles();
     itPvHome = itMoveReal(pv, null, itPvHome) || itPvHome;
     if (itPvHome && itPvHome.parent && pv && pv.parentNode !== itPvHome.parent) itPvHome.parent.insertBefore(pv, itPvHome.next);
@@ -43416,6 +43560,16 @@ function itInit() {
   /* 1.18.0: Esc ou clique fora fecham o painel de conexão sem tocar no grafo */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && IT.conn) itFecharConexao();
+  });
+  /* 1.30.0: Esc limpa o rastreio; clique fora (que não seja socket, a
+     barra do rastreio ou o painel de conexão) também — só no modo IT */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && IT.trace && !IT.conn && document.body.classList.contains('it-mode')) itLimparTrace();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!IT.trace || !document.body.classList.contains('it-mode')) return;
+    if (e.target.closest('.socket, #itTraceInfo, #itConnPanel')) return;
+    itLimparTrace();
   });
   document.addEventListener('pointerdown', e => {
     if (!IT.conn) return;

@@ -139,6 +139,8 @@ jobs:
         run: node tests/band-machine.test.mjs
       - name: Limpeza/performance (equivalência bit a bit das otimizações)
         run: node tests/perf-cleanup.test.mjs
+      - name: Interactive Tools · rastreio de conexão por socket
+        run: node tests/it-trace.test.mjs
       - name: Versão (VERSION = index.html = APK)
         run: node tests/version.test.mjs
       - name: Higiene (código morto, CSS sem uso, reference/ fora)
