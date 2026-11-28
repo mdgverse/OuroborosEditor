@@ -56,7 +56,7 @@ console.log('3.8.x · Layer Comp fora, Layers (position) de volta, anotações f
     'painel, caneta e nó Note das anotações saíram');
   ok(!/annSerialize|annLoad|annRender|annPega|ANN_CORES/.test(html), 'módulo de anotações removido inteiro');
   ok(!/annots:/.test(html), 'o save não grava mais tinta de anotação');
-  ok(/if \(!NODE_TYPES\[nd\.type\]\) continue;/.test(html), 'projeto antigo com o nó Note abre: o nó é ignorado');
+  ok(/if \(!NODE_TYPES\[nd\.type\]\) \{ tiposDescartados\[nd\.type\]/.test(html), 'projeto antigo com o nó Note abre: o nó é ignorado (e o descarte é avisado desde a 1.31.0)');
 }
 
 /* ---------------------------------------------------- 5. suíte e CI */

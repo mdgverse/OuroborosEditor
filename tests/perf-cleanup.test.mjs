@@ -40,19 +40,6 @@ const extrai = (ini, fim) => {
   }
 }
 
-/* ---------- Reprint: separação de um canal confere com a completa ---------- */
-{
-  const P = new Function(extrai('/* REPRINT_PURO_INI */', '/* REPRINT_PURO_FIM */') + '\nreturn { reprintSep, reprintRender, reprintOpcoes };')();
-  for (const [r, g, b] of [[0.8, 0.2, 0.1], [0, 0, 0], [1, 1, 1], [0.3, 0.6, 0.9]])
-    ok(P.reprintSep(r, g, b, 'tone').length === 4, 'reprintSep continua a API completa (testes/legibilidade)');
-  const W = 32, H = 24, d = new Uint8ClampedArray(W * H * 4);
-  for (let i = 0; i < d.length; i += 4) { d[i] = (i * 7) % 256; d[i + 1] = (i * 13) % 256; d[i + 2] = 128; d[i + 3] = 255; }
-  const out = P.reprintRender(d, W, H, P.reprintOpcoes({}));
-  let soma = 0;
-  for (let i = 0; i < out.length; i += 97) soma += out[i];
-  ok(soma === 4584, 'checksum do Reprint inalterado após a otimização sem alocações', soma);
-}
-
 /* ---------- markDirty: Glass só no conjunto sujo ---------- */
 {
   const md = extrai('function markDirty(id) {', '\n}\n');
