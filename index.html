@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.33.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -2498,7 +2498,7 @@ const NODE_TYPES = {
     ],
   },
   rampa: {
-    title: 'Color Ramp', cat: 'color', inputs: ['Fac'],
+    title: 'Color Ramp', cat: 'color', inputs: ['Fac', 'Palette'],
     kw: 'ramp color ramp gradient colour map stops convert interpolate ease cardinal bspline',
     params: [
       ENUM('interp', 'Interpolation', [['constant', 'Constant'], ['linear', 'Linear'], ['ease', 'Ease'], ['bspline', 'B-Spline'], ['cardinal', 'Cardinal']], 'linear'),
@@ -2506,6 +2506,10 @@ const NODE_TYPES = {
       ENUM('giro', 'Hue direction', [['perto', 'Near'], ['longe', 'Far'], ['horario', 'Clockwise'], ['antihorario', 'Counter-clockwise']], 'perto'),
       NUM('fac', 'Fac (without image)', 0, 100, 50),
       ENUM('alvo', 'Ramp target', [['direto', 'Direct (applies to the image)'], ['controle', 'Control another effect (LUT)']], 'direto'),
+      NUM('palStops', 'Palette stops', 2, 16, 6),
+      ENUM('palOrdem', 'Palette order', [['lum', 'Luminance'], ['hue', 'Hue'], ['pos', 'Image position']], 'lum'),
+      { type: 'button', key: 'palGerar', label: 'Palette from image', action: 'rampaPalGerar', button: 'Extract stops from image', def: '' },
+      INFO('info', 'Palette'),
       { type: 'button', key: 'editar', label: 'Ramp', action: 'openRampa', button: 'Edit ramp…', def: '' },
     ],
   },
@@ -12860,6 +12864,7 @@ function makeActionButton(n, p) {
       markDirty(n.id); requestRender(); commit();
     }
     else if (p.action === 'openRampa') rampaEditorAbre(n);
+    else if (p.action === 'rampaPalGerar') rampaPalGerar(n);
     else if (p.action === 'openWarpPuppet') warpEditorAbre(n);
     else if (p.action === 'openBrush') brushStudioAbre(n);
     else if (p.action === 'brushClear') {
@@ -21910,6 +21915,41 @@ function rampaTex(n) {
   return t;
 }
 function rampaDefault(n) { return rampaParadas(n.params.paradas); }
+/* Assinatura curta das paradas (detectar edição manual depois de gerar). */
+function rampaHashParadas(paradas) {
+  return (paradas || []).map(s => String(s.c).toLowerCase() + '@' + Number(s.p).toFixed(4)).join(',');
+}
+/* Stops de rampa a partir dos pixels de uma imagem (reduzida): extrai as
+   cores representativas com o mesmo motor do Palette From Image (cluster
+   sem quase-duplicatas, determinístico) e ordena conforme o pedido —
+   'lum' cobre sombras→luzes, 'hue' o círculo cromático (neutros no fim,
+   por lightness) e 'pos' a progressão dominante esquerda→direita da
+   imagem (centroide x de cada cor). Posições sempre de 0 a 1. */
+function rampaStopsDaImagem(dados, w, h, qtd, ordem) {
+  const cores = palExtrai(dados, Math.max(2, Math.min(16, Math.round(qtd) || 6)), 'cluster', 'freq', 'balanced');
+  if (!cores.length) return [];
+  let ordenadas;
+  if (ordem === 'hue') {
+    ordenadas = cores.slice().sort((a, b) => {
+      const A = palHsl(a.r, a.g, a.b), B = palHsl(b.r, b.g, b.b);
+      const ka = A[1] < 0.08 ? 2 + A[2] : A[0] / 360, kb = B[1] < 0.08 ? 2 + B[2] : B[0] / 360;
+      return ka - kb;
+    });
+  } else if (ordem === 'pos' && w > 0 && h > 0) {
+    const somaX = cores.map(() => 0), conta = cores.map(() => 0);
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      if (dados[i + 3] < 128) continue;
+      let bi = 0, bd = Infinity;
+      for (let k = 0; k < cores.length; k++) { const d = palDistOk({ r: dados[i], g: dados[i + 1], b: dados[i + 2] }, cores[k]); if (d < bd) { bd = d; bi = k; } }
+      somaX[bi] += x / Math.max(1, w - 1); conta[bi]++;
+    }
+    ordenadas = cores.map((c, k) => ({ c, x: conta[k] ? somaX[k] / conta[k] : k / cores.length })).sort((a, b) => a.x - b.x).map(o => o.c);
+  } else {
+    ordenadas = cores.slice().sort((a, b) => (0.2126 * a.r + 0.7152 * a.g + 0.0722 * a.b) - (0.2126 * b.r + 0.7152 * b.g + 0.0722 * b.b));
+  }
+  return ordenadas.map((c, i) => ({ p: ordenadas.length === 1 ? 0 : i / (ordenadas.length - 1), c: palHexDeRgb(c.r, c.g, c.b) }));
+}
 
 /* ---- blend: the mode list gained "Value" (same calculation as Luminosity) ---- */
 function blModoId(v) { const i = BLEND.findIndex(m => m[0] === v); return i < 0 ? 0 : i; }
@@ -23035,8 +23075,69 @@ function blTexBranca() {
 /* shared bus: ramps in "control" mode publish the LUT (256x8) here by node id.
    An effect wired to the output reads the LUT through the ramp input, in the same format as the direct ramp. */
 const RAMP_BUS = new Map();
-function runRampa(n, [a]) {
+/* Socket Palette do Color Ramp: a imagem ligada vira fonte dos stops.
+   Geração automática SÓ quando é seguro — primeira vez (stops ainda são
+   o padrão preto→branco) ou quando os stops atuais são exatamente os da
+   última geração (ninguém editou). Se o usuário editou e a imagem muda,
+   NADA é sobrescrito: o nó avisa e o botão Extract regenera sob demanda. */
+function rampaPalProcessa(n, palRes) {
   const p = n.params;
+  const info = txt => { if (n.ui && n.ui.info) n.ui.info.textContent = txt; };
+  if (!palRes) {
+    n.runtime.rampaPalStops = null;
+    info('Palette: connect an image to extract stops from it — manual stops stay untouched.');
+    return;
+  }
+  const src = readResult(palRes);
+  const pequeno = document.createElement('canvas');
+  const esc = Math.min(1, 144 / Math.max(src.width, src.height));
+  pequeno.width = Math.max(1, Math.round(src.width * esc)); pequeno.height = Math.max(1, Math.round(src.height * esc));
+  const g = pequeno.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, 0, 0, pequeno.width, pequeno.height);
+  const dados = g.getImageData(0, 0, pequeno.width, pequeno.height).data;
+  let soma = 0;
+  for (let i = 0; i < dados.length; i += 4013) soma = (soma + dados[i] * 31 + dados[i + 1] * 17 + dados[i + 2] * 7) >>> 0;
+  const fonte = src.width + 'x' + src.height + ':' + soma;
+  const chave = [fonte, p.palStops, p.palOrdem].join('|');
+  if (n.runtime.rampaPalChave !== chave) {
+    n.runtime.rampaPalChave = chave;
+    n.runtime.rampaPalFonte = fonte;
+    n.runtime.rampaPalStops = rampaStopsDaImagem(dados, pequeno.width, pequeno.height, Math.round(p.palStops) || 6, p.palOrdem);
+  }
+  const stops = n.runtime.rampaPalStops;
+  if (!stops || !stops.length) { info('Palette: no colours found in the connected image.'); return; }
+  const hashAtual = rampaHashParadas(rampaParadas(p.paradas));
+  if (rampaHashParadas(stops) === hashAtual) {
+    p.palFonte = fonte; p.palHash = hashAtual;
+    info('Palette: ' + stops.length + ' stops from the image — edit them freely; Extract regenerates.');
+    return;
+  }
+  const semEdicao = (p.palHash && p.palHash === hashAtual) || hashAtual === rampaHashParadas(rampaParadas(null));
+  if (semEdicao) {
+    p.paradas = JSON.stringify(stops.map(s => ({ p: Number(s.p.toFixed(4)), c: s.c })));
+    p.palFonte = fonte; p.palHash = rampaHashParadas(stops);
+    info('Palette: ' + stops.length + ' stops extracted from the image — edit them freely; Extract regenerates.');
+    if (rpCtx && rpCtx.n === n && rpDlgEl && !rpDlgEl.hidden) { rpCtx.paradas = rampaParadas(p.paradas); rpCtx.sel = 0; rampaEditorUI(); rampaEditorDesenha(); }
+  } else {
+    info('Palette: the image changed, but your edited stops were kept — press “Extract stops from image” to regenerate.');
+  }
+}
+/* Botão Extract: regenera os stops da imagem ligada, sob demanda. Os stops
+   viram paradas comuns (params.paradas) — editáveis no editor como sempre. */
+function rampaPalGerar(n) {
+  const stops = n.runtime && n.runtime.rampaPalStops;
+  if (!stops || !stops.length) { setStatus('Color Ramp: connect an image to the Palette socket first, then Extract builds the stops from it.', true); return; }
+  n.params.paradas = JSON.stringify(stops.map(s => ({ p: Number(s.p.toFixed(4)), c: s.c })));
+  n.params.palFonte = n.runtime.rampaPalFonte || '';
+  n.params.palHash = rampaHashParadas(stops);
+  if (n.ui && n.ui.info) n.ui.info.textContent = 'Palette: ' + stops.length + ' stops extracted — edit them freely; Extract again to regenerate.';
+  if (rpCtx && rpCtx.n === n && rpDlgEl && !rpDlgEl.hidden) { rpCtx.paradas = rampaParadas(n.params.paradas); rpCtx.sel = 0; rampaEditorUI(); rampaEditorDesenha(); }
+  markDirty(n.id); requestRender(); commit();
+  setStatus('Color Ramp: ' + stops.length + ' stops extracted from the connected image.');
+}
+function runRampa(n, [a, pal]) {
+  const p = n.params;
+  rampaPalProcessa(n, pal);
   const lut = rampaTex(n);
   if (p.alvo === 'controle') {                 // does not paint the image: delivers the LUT to the target effect
     RAMP_BUS.set(n.id, lut);
