@@ -122,3 +122,27 @@ casca (movimentação de elementos reais, pending de inserção, persistência).
   avaliação), criar+conectar novo, recusa de incompatível sem deixar
   nó órfão, multi-in preservando as duas fontes, loop recusado e
   cancelar sem efeito.
+
+## Rastreio de conexão (1.30.0)
+
+Clicar num socket — de entrada ou de saída, no painel do nó em foco ou
+no botão ● do fluxo — destaca o caminho completo **origem → destino**
+daquela ligação: para trás pelas entradas principais, para frente por
+todas as saídas (ramificações incluídas), sempre sobre os links reais
+(`itRastreia`, puro e testado). Itens do fluxo, nós, sockets e fios do
+caminho ganham destaque âmbar (o socket clicado pulsa) e o resto
+escurece; uma barra no topo do fluxo escreve a cadeia por extenso
+("A → B → C · origem: A → destino: C").
+
+- Socket sem ligação: a barra avisa "Socket sem conexão" e some em
+  ~2,6 s — nunca um clique silencioso.
+- O clique no socket de saída mantém o comportamento da 1.18.0 (abre o
+  painel de conexão) — o rastreio acontece junto, não no lugar.
+- Dismissal: clicar fora (menos socket/barra/painel), Esc (sem brigar
+  com o Esc do painel de conexão), o ✕ da barra, ou sair do modo
+  Interactive — o CSS inteiro do rastreio vive atrás de `body.it-mode`,
+  então os outros modos não mudam em nada.
+- Edições com o rastreio ativo: `itFlowRender` e o fim do `drawLinks`
+  reaplicam as classes (o redesenho apaga a classe dos fios), então
+  conectar, remover e mover nós mantêm o rastro correto; se o nó
+  rastreado é excluído, o rastreio limpa sozinho.
