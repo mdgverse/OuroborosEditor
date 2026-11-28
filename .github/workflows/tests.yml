@@ -137,6 +137,8 @@ jobs:
         run: node tests/reprint.test.mjs
       - name: Band Machine (Spacing, Dither, Color mode, legado intacto)
         run: node tests/band-machine.test.mjs
+      - name: Limpeza/performance (equivalência bit a bit das otimizações)
+        run: node tests/perf-cleanup.test.mjs
       - name: Versão (VERSION = index.html = APK)
         run: node tests/version.test.mjs
       - name: Higiene (código morto, CSS sem uso, reference/ fora)
