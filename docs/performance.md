@@ -38,21 +38,14 @@ navegador/APK):
 
 | Caminho | Antes | Depois | Ganho |
 |---|---|---|---|
-| `reprintRender` 512×512, padrões | 903 ms | 468 ms | 1,9× |
 | `worldSuaviza` 640×640, 12 passes | 141 ms | 49 ms | 2,9× |
 
-1. **Reprint**: a amostragem bilinear alocava um array por amostra e a
-   separação CMYK completa (4 canais) era calculada até 20× por pixel
-   (4 canais × amostra + 4 vizinhos do spread). Agora buffers
-   reutilizados e separação de um canal por vez. **Matemática
-   idêntica** — checksum da saída inalterado (1460519 no benchmark) e
-   a suíte do Reprint verde.
-2. **worldSuaviza** (Chrome/Flame/Extrude do World, até ~18 passes):
+1. **worldSuaviza** (Chrome/Flame/Extrude do World, até ~18 passes):
    interior sem checagem de borda por tap, na mesma ordem de soma;
    bordas pelo laço original renormalizado. **Bit a bit idêntico** —
    provado contra a implementação ingênua em
    `tests/perf-cleanup.test.mjs` (inclui 3×3 e tamanhos ímpares).
-3. **markDirty → Glass Studio**: toda marcação de sujeira (cada tick
+2. **markDirty → Glass Studio**: toda marcação de sujeira (cada tick
    de slider) varria o DOM de todos os nós Glass do grafo. A
    visibilidade do Glass só depende dos params dele e do link do
    socket Texture — ambos passam pelo conjunto sujo (connect/
@@ -70,7 +63,7 @@ estado mudou).
 
 ## Não corrigido (e por quê)
 
-- **Núcleos CPU por-pixel (World/Reprint/PCB) em resolução cheia no
+- **Núcleos CPU por-pixel (World/PCB) em resolução cheia no
   export**: mover para Worker/OffscreenCanvas exigiria reescrever o
   caminho de avaliação (que hoje é síncrono e compartilhado entre
   preview/export) — risco alto de regressão visual; fica como
@@ -83,6 +76,6 @@ estado mudou).
 
 ## Tradeoffs
 
-Nenhum. As três otimizações preservam a saída exatamente (checksum e
+Nenhum. As otimizações preservam a saída exatamente (checksum e
 equivalência bit a bit nos testes); nenhum controle, padrão ou
 formato de projeto mudou.
