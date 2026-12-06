@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -2696,6 +2696,27 @@ const NODE_TYPES = {
   thinPaperPrint: {
     title: 'Thin paper', cat: 'style', inputs: ['Image'],
     params: [NUM('fade', 'Fade amount', 0, 100, 42), NUM('bleed', 'Bleed', 0, 80, 18), NUM('texture', 'Texture', 0, 100, 28)],
+  },
+  /* 1.34.0 — Collage: do vídeo de referência (processo físico de colagem
+     com tiras; análise completa em docs/collage.md). Não há interface de
+     software no vídeo: os parâmetros nascem dos estágios observados. */
+  collage: {
+    title: 'Collage', cat: 'style', inputs: ['Image'],
+    kw: 'collage slices strips weave mosaic fragmentation tiras papel woven',
+    params: [
+      SEC('colSecInstant', 'Instant / Timeline', '0 = the original image; 100 = the finished collage. In between, scrub through the strip stages.', true),
+      NUM('instant', 'Instant', 0, 100, 100),
+      SEC('colSecPos', 'Position', 'Move and scale the collage inside the canvas.', true),
+      NUM('posX', 'Position X', -100, 100, 0),
+      NUM('posY', 'Position Y', -100, 100, 0),
+      NUM('escala', 'Scale', 10, 400, 100),
+      SEC('colSecApp', 'Appearance', 'How fine the slicing is and the grout lines between pieces.', true),
+      NUM('strips', 'Strips', 4, 80, 32),
+      NUM('grout', 'Grout (%)', 0, 40, 10),
+      COL('fundo', 'Background', '#ffffff'),
+      SEC('colSecOut', 'Output', 'Blend the collage over the original image.', true),
+      NUM('mix', 'Mix', 0, 100, 100),
+    ],
   },
   gamma: { title: 'Gamma', cat: 'color', inputs: ['Image'], params: [NUM('gamma', 'Gamma', 0.1, 3, 1, 0.01)] },
   hsv: {
@@ -23075,6 +23096,64 @@ function blTexBranca() {
 /* shared bus: ramps in "control" mode publish the LUT (256x8) here by node id.
    An effect wired to the output reads the LUT through the ramp input, in the same format as the direct ramp. */
 const RAMP_BUS = new Map();
+/* COL_PURO_INI */
+/* Collage (1.34.0) — estágios do processo físico do vídeo, em pixels:
+   S0 original → S1 tiras verticais com viradas verticais alternadas →
+   S2 tiras horizontais com viradas horizontais alternadas sobre S1
+   (mosaico tecido). O Instant interpola S0→S1→S2 com smoothstep; o
+   grout (fundo entre as peças) nasce junto de cada estágio. */
+function colSuaviza(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
+function colFases(instant) {
+  const t = Math.min(1, Math.max(0, (Number(instant) || 0) / 100));
+  return { a: colSuaviza(Math.min(1, t * 2)), b: colSuaviza(Math.min(1, Math.max(0, t * 2 - 1))) };
+}
+/* Fronteiras das n tiras sobre 'total' (inteiros, cobrindo tudo). */
+function colLimites(total, n) {
+  n = Math.max(1, Math.min(512, Math.round(n) || 1));
+  const L = [];
+  for (let i = 0; i <= n; i++) L.push(Math.round(i * total / n));
+  return L;
+}
+function colAplica(dados, W, H, op) {
+  const out = new Uint8ClampedArray(dados);
+  const fase = colFases(op.instant);
+  if ((fase.a <= 0 && fase.b <= 0) || W < 2 || H < 2) return out;
+  const nT = Math.max(2, Math.min(80, Math.round(op.strips) || 32));
+  const LX = colLimites(W, nT), LY = colLimites(H, nT);
+  const stripX = new Int16Array(W), distX = new Float32Array(W);
+  for (let i = 0; i < nT; i++) for (let x = LX[i]; x < LX[i + 1]; x++) { stripX[x] = i; distX[x] = Math.min(x - LX[i], LX[i + 1] - 1 - x); }
+  const stripY = new Int16Array(H), distY = new Float32Array(H);
+  for (let j = 0; j < nT; j++) for (let y = LY[j]; y < LY[j + 1]; y++) { stripY[y] = j; distY[y] = Math.min(y - LY[j], LY[j + 1] - 1 - y); }
+  const largTira = W / nT, altTira = H / nT;
+  const groutV = largTira * (Math.max(0, Number(op.grout) || 0) / 100) * 0.5;
+  const groutH = altTira * (Math.max(0, Number(op.grout) || 0) / 100) * 0.5;
+  const bg = op.fundo || [255, 255, 255];
+  const amostra = (x, y, c) => dados[(y * W + x) * 4 + c];
+  for (let y = 0; y < H; y++) {
+    const linhaVirada = (stripY[y] % 2) === 1;
+    for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      /* S1: virada vertical nas tiras ímpares; S2: virada horizontal nas
+         faixas ímpares, aplicada sobre as coordenadas de S1. */
+      const sy1 = (stripX[x] % 2) === 1 ? H - 1 - y : y;
+      const sx2 = linhaVirada ? W - 1 - x : x;
+      const sy2 = (stripX[sx2] % 2) === 1 ? H - 1 - y : y;
+      for (let c = 0; c < 3; c++) {
+        let v = dados[o + c];
+        const s1 = amostra(x, sy1, c);
+        v = v + (s1 - v) * fase.a;
+        const s2 = amostra(sx2, sy2, c);
+        v = v + (s2 - v) * fase.b;
+        if (groutV > 0 && distX[x] < groutV) v = v + (bg[c] - v) * fase.a;
+        if (groutH > 0 && distY[y] < groutH) v = v + (bg[c] - v) * fase.b;
+        out[o + c] = v;
+      }
+      out[o + 3] = dados[o + 3];
+    }
+  }
+  return out;
+}
+/* COL_PURO_FIM */
 /* Socket Palette do Color Ramp: a imagem ligada vira fonte dos stops.
    Geração automática SÓ quando é seguro — primeira vez (stops ainda são
    o padrão preto→branco) ou quando os stops atuais são exatamente os da
@@ -23134,6 +23213,35 @@ function rampaPalGerar(n) {
   if (rpCtx && rpCtx.n === n && rpDlgEl && !rpDlgEl.hidden) { rpCtx.paradas = rampaParadas(n.params.paradas); rpCtx.sel = 0; rampaEditorUI(); rampaEditorDesenha(); }
   markDirty(n.id); requestRender(); commit();
   setStatus('Color Ramp: ' + stops.length + ' stops extracted from the connected image.');
+}
+function runCollage(n, a) {
+  if (!a) return null;
+  const p = n.params;
+  return fx7Canvas(a, (srcCv, W, H) => {
+    const sc = fx7NewCanvas(W, H), sg = sc.getContext('2d', { willReadFrequently: true });
+    sg.drawImage(srcCv, 0, 0, W, H);
+    const img = sg.getImageData(0, 0, W, H);
+    const fc = rampaHex(p.fundo || '#ffffff');
+    const dados = colAplica(img.data, W, H, {
+      instant: Number(p.instant) || 0,
+      strips: Math.round(Number(p.strips) || 32),
+      grout: Number(p.grout) || 0,
+      fundo: [Math.round(fc[0] * 255), Math.round(fc[1] * 255), Math.round(fc[2] * 255)],
+    });
+    sg.putImageData(new ImageData(dados, W, H), 0, 0);
+    const mix = Math.min(100, Math.max(0, Number(p.mix == null ? 100 : p.mix))) / 100;
+    const res = fx7NewCanvas(W, H), rg = res.getContext('2d');
+    rg.fillStyle = p.fundo || '#ffffff'; rg.fillRect(0, 0, W, H);
+    if (mix < 1) rg.drawImage(srcCv, 0, 0, W, H);
+    const esc = Math.max(0.05, (Number(p.escala) || 100) / 100);
+    const dx = (Number(p.posX) || 0) / 100 * W, dy = (Number(p.posY) || 0) / 100 * H;
+    rg.save();
+    rg.translate(W / 2 + dx, H / 2 + dy); rg.scale(esc, esc); rg.translate(-W / 2, -H / 2);
+    rg.globalAlpha = mix;
+    rg.drawImage(sc, 0, 0, W, H);
+    rg.restore();
+    return res;
+  });
 }
 function runRampa(n, [a, pal]) {
   const p = n.params;
@@ -27599,6 +27707,7 @@ const RUN = {
     return pointOp(a, 'gameboyCamera', { uP0: c[0], uP1: c[1], uP2: c[2], uP3: c[3], uContrast: p.contrast, uDither: p.dither, uH: a ? a.h : 1 });
   },
   thinPaperPrint: (n, [a]) => { const p = n.params; return pointOp(a, 'thinPaperPrint', { uFade: p.fade / 100, uBleed: p.bleed, uTexture: p.texture, uH: a ? a.h : 1 }); },
+  collage: (n, [a]) => runCollage(n, a),
 
   /* ---- Nodes inspired by the Compositor ---- */
   gamma: (n, [a]) => pointOp(a, 'gamma', { uGamma: n.params.gamma }),

@@ -117,6 +117,8 @@ jobs:
         run: node tests/palette-image.test.mjs
       - name: Color Ramp — socket Palette (stops da imagem)
         run: node tests/ramp-palette.test.mjs
+      - name: Collage (estágios do vídeo, Instant, grupos)
+        run: node tests/collage.test.mjs
       - name: Interactive Tools (camadas, histórico, modos e integração)
         run: node tests/interactive-tools.test.mjs
       - name: PCB (análise da imagem, geometria determinística e paleta)
