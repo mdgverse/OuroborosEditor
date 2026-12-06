@@ -159,3 +159,25 @@ alternar (`tests/world-org.test.mjs`).
 - Sem acesso ao download do vídeo nesta sessão, a fidelidade foi
   guiada pela transcrição/capítulos oficiais, não por medição de
   frames pixel a pixel.
+
+## Flame v3 — fim das faixas verticais (1.35.0)
+
+O campo v2 renderizava colunas retas e uniformes por três causas:
+(1) ruído de valor amostrado numa grade alinhada à coluna e esticada na
+vertical — as isolinhas alongavam junto; (2) nenhuma deformação lateral
+crescente com a altura (o único balanço era um seno global igual para
+todas as colunas); (3) envelope por coluna suave, sem quebra da massa
+em línguas — cada coluna nascia e morria junta, como uma faixa.
+
+O v3 (`worldChamaIntens`) corrige mantendo todos os parâmetros e
+significados: **warp de domínio** (sway de baixa frequência que cresce
+com `hf^1.3`, inclinação por região e wobble fino — línguas entortam e
+ondulam rumo à ponta), **ruído anisotrópico amostrado no domínio
+deformado** (frequência ao longo da chama menor que através dela) e
+**limiar crescente com a altura** (`0.14 + 0.74·hf^1.25`): perto das
+pontas só os picos do ruído sobrevivem — línguas separadas, vãos,
+pontas afiladas, núcleos mais intensos na base. Turbulence regula warp
+e quebra; Width a largura das línguas; Density/Var/Edge/Speed/Osc/
+Detail/Contrast/Core/Glow/Gradient seguem como estavam. Medido nos
+testes: fração acesa 0.78→0.20→0.00 (base→meio→ponta), ≥3 línguas
+separadas a 55 de altura, centroide vagueando (dp≈30px), esquerda≠direita.
