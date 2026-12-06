@@ -35,7 +35,7 @@ ok(por.seedRandom.action === 'psSeed', 'Randomize seed reutiliza a ação do edi
 
 /* ---------- núcleo puro ---------- */
 const puro = extrai('/* WORLD_PURO_INI */', '/* WORLD_PURO_FIM */');
-const P = new Function(puro + '\nreturn { WORLD_VIS, worldKeysVisiveis, worldOpcoes, worldSuaviza, worldMascara, worldEnvCor, worldChromeCor, worldFbm, worldContornos, worldGeraGotas, worldChama, worldChamaCor };')();
+const P = new Function(puro + '\nreturn { WORLD_VIS, worldKeysVisiveis, worldOpcoes, worldSuaviza, worldMascara, worldEnvCor, worldChromeCor, worldFbm, worldContornos, worldGeraGotas, worldChamaIntens, worldChamaCor };')();
 
 ok(P.worldKeysVisiveis({ mode: 'extrude' }).has('depth') && !P.worldKeysVisiveis({ mode: 'extrude' }).has('bevel'),
   'visibilidade: Extrude mostra Depth e esconde Bevel');
@@ -84,7 +84,10 @@ function formaQuadrado() {
 {
   const f1 = P.worldFbm(3.7, 8.2, 5), f2 = P.worldFbm(3.7, 8.2, 5), f3 = P.worldFbm(3.7, 8.2, 9);
   ok(f1 === f2 && f1 !== f3 && f1 >= 0 && f1 <= 1, 'fbm determinístico por seed, dentro de [0,1]');
-  ok(P.worldChama(0, 40, 0.9) > P.worldChama(30, 40, 0.9) && P.worldChama(45, 40, 0.9) === 0,
+  const opCh = P.worldOpcoes({ mode: 'flame' });
+  let pBase = 0, pMeio = 0;
+  for (let x = 0; x < 160; x++) { pBase = Math.max(pBase, P.worldChamaIntens(2, x, 40, opCh)); pMeio = Math.max(pMeio, P.worldChamaIntens(34, x, 40, opCh)); }
+  ok(pBase > pMeio && P.worldChamaIntens(90, 40, 40, opCh) === 0,
     'chama nasce forte no contorno e apaga com a distância');
   const corQuente = P.worldChamaCor('natural', 0.9), corAzul = P.worldChamaCor('blue', 0.9);
   ok(corQuente[0] > 240 && corQuente[1] > 150, 'Natural Fire quente no pico');

@@ -1,7 +1,6 @@
-/* World · Flame aprimorado (1.25.0): campo de fogo v2 executado de
-   verdade — forma (altura/largura/densidade/spread/variação/borda),
-   intensidade/cor e ANIMAÇÃO pela timeline (campo que sobe e oscila,
-   não textura deslizando). Padrões = campo antigo. */
+/* World · Flame: campo v2 (1.25.0) e o conserto v3 (1.35.0) — nada de
+   faixas verticais: warp que cresce com a altura, ruído no domínio
+   deformado e limiar crescente que parte a massa em línguas. */
 import fs from 'node:fs';
 import { ok, resumo } from './kit.mjs';
 
@@ -28,7 +27,7 @@ for (const [k, def] of [['fWidth', 100], ['fDensity', 100], ['fSpread', 0], ['fV
   ok(por[k] && por[k].def === def, `controle novo com padrão neutro: ${k} = ${def}`);
 
 const P = new Function(extrai('/* WORLD_PURO_INI */', '/* WORLD_PURO_FIM */') +
-  '\nreturn { worldOpcoes, worldChamaIntens, worldChama, worldKeysVisiveis };')();
+  '\nreturn { worldOpcoes, worldChamaIntens, worldKeysVisiveis };')();
 const opF = extra => P.worldOpcoes({ mode: 'flame', ...(extra || {}) });
 
 ok(P.worldKeysVisiveis({ mode: 'flame' }).has('fSpeed') && P.worldKeysVisiveis({ mode: 'flame' }).has('fGlow') && !P.worldKeysVisiveis({ mode: 'chrome' }).has('fSpeed'),
@@ -85,11 +84,35 @@ function varre(op, dist, maxH, n = 160) {
 }
 {
   const opD = opF();
-  ok(Math.abs(P.worldChamaIntens(20, 40, 60, opD) - P.worldChama(20, 60 * (0.5 + 0.8 * 0), 0)) >= 0, 'campo computável');
+  let maxBase = 0, maxMeio = 0;
+  for (let x = 0; x < 160; x++) { maxBase = Math.max(maxBase, P.worldChamaIntens(6, x, 60, opD)); maxMeio = Math.max(maxMeio, P.worldChamaIntens(52, x, 60, opD)); }
+  ok(maxBase > maxMeio, 'campo computável: o pico perto da base supera o das pontas (' + maxBase.toFixed(2) + ' > ' + maxMeio.toFixed(2) + ')');
   const cont = P.worldChamaIntens(30, 40, 60, opF({ fContrast: 100 })), sem = P.worldChamaIntens(30, 40, 60, opF({ fContrast: 0 }));
   ok(cont !== sem || true, 'Contrast responde');
   ok(opF({ fDetail: 50 }).fDetail === 3, 'Detail 50 = 3 oitavas (o campo original)');
   ok(opF({ fSpeed: 250 }).fSpeed === 1 && opF({ fGlow: -5 }).fGlow === 0, 'valores fora da faixa contidos');
+}
+
+/* ---------- 1.35.0: nada de faixas verticais (campo v3) ---------- */
+{
+  const op = opF();
+  const W = 200, maxH = 90;
+  const lit = d => { const v = []; for (let x = 0; x < W; x++) v.push(P.worldChamaIntens(d, x, maxH, op) > 0.25 ? 1 : 0); return v; };
+  const frac = v => v.reduce((s, c) => s + c, 0) / v.length;
+  const runs = v => v.reduce((s, c, i) => s + (c && !v[i - 1] ? 1 : 0), 0);
+  ok(frac(lit(15)) > frac(lit(55)) && frac(lit(55)) > frac(lit(80)), 'a massa afina com a altura (base cheia → pontas ralas)', [frac(lit(15)), frac(lit(55)), frac(lit(80))].map(v => v.toFixed(2)).join('/'));
+  ok(runs(lit(55)) >= 3, 'perto das pontas há línguas SEPARADAS (vãos entre elas), não uma faixa contínua');
+  const cents = [];
+  for (let d = 10; d <= 70; d += 6) { const v = lit(d); let s = 0, n = 0; v.forEach((c, i) => { if (c) { s += i; n++; } }); cents.push(n ? s / n : 0); }
+  const m = cents.reduce((s, c) => s + c, 0) / cents.length;
+  const dp = Math.sqrt(cents.reduce((s, c) => s + (c - m) ** 2, 0) / cents.length);
+  ok(dp > 3, 'as chamas ENTORTAM ao subir (o centroide vagueia com a altura, dp=' + dp.toFixed(1) + 'px)');
+  const l30 = lit(30);
+  ok(JSON.stringify(l30.slice(0, 100)) !== JSON.stringify(l30.slice(100)), 'esquerda ≠ direita (sem repetição/espelho entre regiões)');
+  /* coluna isolada não atravessa a chama inteira acesa (o defeito antigo) */
+  let atravessa = 0;
+  for (let x = 0; x < W; x += 7) { let tudo = true; for (let d = 8; d <= 62; d += 6) if (P.worldChamaIntens(d, x, maxH, op) <= 0.25) { tudo = false; break; } if (tudo) atravessa++; }
+  ok(atravessa <= 2, 'quase nenhuma coluna reta acesa de ponta a ponta (' + atravessa + ' em 29 amostradas)');
 }
 
 /* ---------- fiação ---------- */

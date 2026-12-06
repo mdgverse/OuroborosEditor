@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -11988,34 +11988,48 @@ function worldGeraGotas(baixo, W, H, op) {
   }
   return gotas;
 }
-/* Campo da chama v2 (1.25.0): intensidade num ponto a `dist` do contorno,
-   ao longo do eixo `across`. Junta altura local (variação + bordas
-   irregulares), largura/densidade das labaredas, turbulência com Detail
-   (oitavas), animação pela timeline (o campo sobe e oscila — não é a
-   textura deslizando: a amostragem avança no domínio do ruído) e o
-   contraste. Com os padrões (e tempo parado), equivale ao campo antigo. */
+/* Campo da chama v3 (1.35.0): labaredas orgânicas. O v2 saía em faixas
+   verticais porque (1) o ruído era amostrado numa grade alinhada à
+   coluna, esticada na vertical; (2) não havia deformação lateral que
+   crescesse com a altura — nada entortava; (3) o envelope era uma
+   "linha do céu" suave por coluna, sem quebra em línguas. O v3 deforma
+   o domínio (sway que cresce rumo à ponta + inclinação por região +
+   wobble fino), amostra o ruído anisotrópico nesse domínio e usa um
+   limiar que SOBE com a altura: a massa se parte em línguas separadas,
+   com vãos e pontas afiladas. Parâmetros e significados preservados. */
+/* Campo da chama v3: labaredas orgânicas. Três correções sobre o v2:
+   (1) warp lateral que CRESCE com a altura (línguas entortam p/ ponta);
+   (2) ruído anisotrópico amostrado no domínio deformado (nada de grade
+   alinhada à coluna); (3) limiar que sobe rumo à ponta — a massa se
+   parte em línguas separadas com pontas afiladas e vãos entre elas. */
 function worldChamaIntens(dist, across, maxH, op) {
   if (dist <= 0 || maxH <= 0) return 0;
-  const freq = 0.012 + op.fTurb * 0.035;
-  let maxHLoc = maxH * (0.5 + 0.8 * worldFbm(across * 0.02, op.seed * 3.1, op.seed));
+  let maxHLoc = maxH * (0.55 + 0.75 * worldFbm(across * 0.02, op.seed * 3.1, op.seed));
   if (op.fVar > 0) maxHLoc *= 1 + op.fVar * (worldFbm(across * 0.11, op.seed * 7.7, op.seed) - 0.5) * 1.2;
   if (op.fEdge > 0) maxHLoc *= 1 - op.fEdge * 0.45 + op.fEdge * 0.9 * worldFbmN(across * 0.33, op.seed * 5.3, op.seed, 2);
+  const env = 1 - dist / maxHLoc;
+  if (env <= 0) return 0;
+  const hf = 1 - env;                       // 0 na base → 1 na ponta local
   const fase = (op.tempo || 0) * op.fSpeed * 2.4;
   const subida = fase * maxH * 0.9;
-  const balanco = Math.sin(fase * 6.283 + dist * 0.06) * op.fOsc * maxH * 0.07;
-  const f = worldFbmN((across + balanco) * freq / op.fWidth, (dist + subida) * freq * 1.7 + op.seed * 17.3, op.seed, op.fDetail);
-  let inten = worldChama(dist, maxHLoc, f);
+  /* --- warp: oscilação que cresce com a altura + inclinação por região --- */
+  const amp = (2.5 + maxH * 0.30) * (0.30 + op.fTurb * 1.15);
+  const sway = (worldFbm(dist * 0.012 + op.seed * 2.3, op.seed * 8.1, op.seed) - 0.5) * 2 * amp * Math.pow(hf, 1.3);
+  const lean = (worldFbm(across * 0.006, op.seed * 4.7, op.seed) - 0.5) * 2 * amp * 0.7 * hf;
+  const osc = Math.sin(fase * 6.283 + dist * 0.055) * op.fOsc * maxH * 0.06 * (0.3 + 0.7 * hf);
+  const ax = across + sway + lean + osc;
+  /* --- ruído das línguas no domínio deformado (anisotrópico) --- */
+  const freqA = (0.018 + op.fTurb * 0.036) / op.fWidth;
+  const freqD = 0.009 + op.fTurb * 0.014;
+  const wob = (worldFbmN(ax * freqA * 3.1 + 47.3, (dist + subida) * freqD * 2.6, op.seed + 23, 2) - 0.5) * (4 + maxH * 0.16) * (0.3 + op.fTurb);
+  const f = worldFbmN((ax + wob) * freqA, (dist + subida) * freqD + op.seed * 17.3, op.seed, op.fDetail);
+  /* --- massa com limiar crescente: separa e afila rumo à ponta --- */
+  const limiar = 0.14 + 0.74 * Math.pow(hf, 1.25);
+  let inten = worldClamp((f - limiar) / Math.max(0.08, (1 - limiar) * 0.85), 0, 1);
+  inten *= Math.pow(env, 0.9) * 1.5;
   if (op.fDensity < 1) inten *= worldClamp((f - (1 - op.fDensity) * 0.55) / 0.45, 0, 1);
   if (inten <= 0) return 0;
   return worldClamp(0.5 + (inten - 0.5) * (op.fContrast * 2), 0, 1);
-}
-/* Intensidade da chama: envelope que decai com a distância ao contorno,
-   modulado pelo fbm (turbulência). dist/maxHLoc em [0,1]. */
-function worldChama(dist, maxHLoc, fbmVal) {
-  if (maxHLoc <= 0 || dist < 0) return 0;
-  const env = 1 - dist / maxHLoc;
-  if (env <= 0) return 0;
-  return worldClamp(env * (0.4 + 0.95 * fbmVal) - (1 - env) * 0.22, 0, 1);
 }
 const WORLD_CHAMAS = {
   natural: [[0.12, [140, 16, 0]], [0.38, [238, 84, 4]], [0.66, [255, 178, 44]], [1, [255, 244, 206]]],
