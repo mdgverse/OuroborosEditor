@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.36.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -25404,7 +25404,7 @@ function wfPintaMeus(q, cat, lista) {
     const efeitos = (w.nos || []).filter(n => n[0] !== 'image' && n[0] !== 'output' && n[0] !== 'audio');
     card.append(E('div', 'wf-cadeia', efeitos.length ? efeitos.map(n => (NODE_TYPES[n[0]] ? NODE_TYPES[n[0]].title : n[0])).join(' → ') : 'Grafo sem efeitos'));
     const rodape = E('div', 'wf-urodape');
-    rodape.append(E('span', 'wf-umeta', ((w.nos || []).length) + ' nós' + (w.updated ? ' • ' + new Date(w.updated).toLocaleDateString('pt-BR') : '')));
+    rodape.append(E('span', 'wf-umeta', ((w.nos || []).length) + ' nós' + (w.sel ? ' • seleção' : '') + (w.updated ? ' • ' + new Date(w.updated).toLocaleDateString('pt-BR') : '')));
     const btns = E('div', 'wf-ubtns');
     const bAplicar = E('button', 'wf-uaplicar', 'Aplicar');
     bAplicar.type = 'button';
@@ -25434,10 +25434,11 @@ function nomeParamDe(tipo, chave) {
   return p ? p.label : chave;
 }
 /* builds the template's graph (with a project open, it switches inside it) */
-function wfCria(id) {
+async function wfCria(id) {
   /* os Workflows salvos pelo usuário (wfUserList) entram no mesmo caminho dos embutidos */
   const t = WF_TEMPLATES.concat(wfUserList).find(x => x.id === id);
   if (!t) return null;
+  const imgIds = await wfImportaImgs(t);
   /* 2.9.27: with a project open, the Workflow switches the graph inside that
      same project (same id/name/folder) — no other project is created. */
   const projetoAberto = (ssCurId && nodes.size) ? { id: ssCurId, nome: ssCurName } : null;
@@ -25451,6 +25452,7 @@ function wfCria(id) {
     if (params) opts.params = { ...params };
     if (extra.collapsed) opts.collapsed = true;
     if (extra.tf) opts.tf = extra.tf;
+    if (extra.img != null && imgIds[extra.img] != null) opts.imgId = imgIds[extra.img];
     feitos.push(createNode(tipo, x || 60, y || 120, Object.keys(opts).length ? opts : undefined));
   });
   for (const [a, b, entrada, saida] of (t.liga || [])) if (feitos[a] && feitos[b]) connect(feitos[a].id, feitos[b].id, entrada || 0, saida || 0);
@@ -25470,10 +25472,11 @@ function wfCria(id) {
     ssSaveProject(projetoAberto.nome).catch(() => {});
     ssClose();
   }
+  const extNota = (t.ext && t.ext.length) ? ' ' + t.ext.length + ' ligação(ões) externas da seleção salva não foram restauradas (as pontas de fora não vieram juntas) — reconecte onde faltar.' : '';
   if (audioNo) {
-    setStatus(prefixo + ': ' + t.nome + ' — ' + 'load audio in the Audio node and tap “Link to a parameter…”.');
+    setStatus(prefixo + ': ' + t.nome + ' — ' + 'load audio in the Audio node and tap “Link to a parameter…”' + extNota);
   } else {
-    setStatus(prefixo + ': ' + t.nome + ' — ' + 'open an image in the Image node.');
+    setStatus(prefixo + ': ' + t.nome + ' — ' + 'open an image in the Image node.' + extNota);
   }
   return feitos;
 }
@@ -25510,6 +25513,49 @@ async function wfUserReload() {
 function wfUserNovoId() { return 'usr-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 /* Salva o grafo atual como Workflow. Nome repetido (sem diferenciar maiúsculas)
    substitui o registro anterior — o diálogo confirma antes de chamar. */
+/* Imagens embutidas num workflow salvo (rec.imgs, formato do arquivo de
+   projeto): voltam como imagens NOVAS da loja ao aplicar/adicionar. */
+async function wfImportaImgs(t) {
+  const lista = (t && t.imgs) || [];
+  const out = [];
+  for (const val of lista) {
+    try { const nid = nextImgId++; imageStore.set(nid, await mediaRecDeGuardado(val)); out.push(nid); }
+    catch (e) { out.push(null); }
+  }
+  return out;
+}
+/* Salva SÓ os nós selecionados como Workflow: conteúdo completo (params,
+   imagens embutidas, collapsed/tf), ligações internas e o registro das
+   externas em rec.ext (não restauradas — o status avisa ao aplicar). */
+async function wfUsuarioSalvarSel(nome, desc) {
+  await wfUserReload();
+  const data = JSON.parse(serialize());
+  const ids = new Set([...selected].filter(id => nodes.has(id)));
+  const tpl = wfSelecTemplate(data, ids);
+  const selNos = (data.nodes || []).filter(n => ids.has(n.id));
+  const imgs = [], imgIdx = new Map();
+  for (const n of selNos) {
+    if (n.imgId != null && imageStore.has(n.imgId) && !imgIdx.has(n.imgId)) {
+      try { imgIdx.set(n.imgId, imgs.length); imgs.push(mediaGuardado(imageStore.get(n.imgId))); } catch (e) {}
+    }
+  }
+  selNos.forEach((n, i) => {
+    if (n.imgId != null && imgIdx.has(n.imgId)) {
+      const extra = tpl.nos[i][4] || {};
+      extra.img = imgIdx.get(n.imgId);
+      tpl.nos[i][4] = extra;
+    }
+  });
+  const chave = (nome || '').trim().toLowerCase();
+  const existente = wfUserList.find(w => ((w.nome || '').trim().toLowerCase()) === chave);
+  const agora = Date.now();
+  const rec = { id: existente ? existente.id : wfUserNovoId(), nome: nome, desc: desc || '', nos: tpl.nos, liga: tpl.liga, sel: true, ext: tpl.ext, created: existente ? (existente.created || agora) : agora, updated: agora };
+  if (tpl.wireCurve) rec.wireCurve = tpl.wireCurve;
+  if (imgs.length) rec.imgs = imgs;
+  await SS_DB.putWorkflow(rec);
+  await wfUserReload();
+  return rec;
+}
 async function wfUsuarioSalvar(nome, desc) {
   await wfUserReload();   // garante a lista fresca mesmo sem abrir a aba Workflows antes
   const tpl = wfGraphToTemplate(JSON.parse(serialize()));
@@ -25530,6 +25576,7 @@ async function wfUserOverwrite(id) {
   try {
     const tpl = wfGraphToTemplate(JSON.parse(serialize()));
     const rec = { ...w, nos: tpl.nos, liga: tpl.liga, updated: Date.now() };
+    delete rec.sel; delete rec.ext; delete rec.imgs;   // Atualizar = grafo inteiro de hoje; nada da seleção antiga fica pendurado
     if (tpl.wireCurve) rec.wireCurve = tpl.wireCurve;
     await SS_DB.putWorkflow(rec);
     await wfUserReload();
@@ -37202,6 +37249,23 @@ function wfGraphToTemplate(data) {
   }
   return { nos, liga, wireCurve: data && data.wireCurve ? copia(data.wireCurve) : undefined };
 }
+/* Seleção → template: só os nós pedidos, ligações internas (as duas
+   pontas na seleção) e o registro das ligações EXTERNAS (uma ponta fora)
+   — elas não são restauradas, mas ficam anotadas p/ avisar o usuário. */
+function wfSelecTemplate(data, ids) {
+  const todos = (data && data.nodes) || [];
+  const tem = id => ids && (typeof ids.has === 'function' ? ids.has(id) : ids.indexOf(id) >= 0);
+  const sel = todos.filter(n => tem(n.id));
+  const idxSel = new Map(sel.map((n, i) => [n.id, i]));
+  const tpl = wfGraphToTemplate({ nodes: sel, links: (data && data.links) || [], wireCurve: data && data.wireCurve });
+  const ext = [];
+  for (const l of ((data && data.links) || [])) {
+    const deSel = idxSel.has(l.from), paraSel = idxSel.has(l.to);
+    if (deSel && !paraSel) ext.push({ no: idxSel.get(l.from), dir: 'out', saida: l.out || 0 });
+    else if (!deSel && paraSel) ext.push({ no: idxSel.get(l.to), dir: 'in', entrada: l.input || 0 });
+  }
+  return { nos: tpl.nos, liga: tpl.liga, wireCurve: tpl.wireCurve, ext };
+}
 /* 1.21.0 — onde o grafo inserido pousa: à direita do grafo atual (com
    folga), alinhado pelo topo. Projeto vazio ou grafo vazio: sem deslocar. */
 function svDeslocInsercao(existentes, novos) {
@@ -37311,6 +37375,31 @@ function svSalvarWorkflowDialog() {
   inDesc.type = 'text'; inDesc.placeholder = 'Ex.: retrato com grão e vinheta'; inDesc.maxLength = 140;
   inDesc.autocomplete = 'off'; inDesc.spellcheck = false;
   box.append(E('label', '', 'Nome do workflow'), inNome, E('label', '', 'Descrição (opcional)'), inDesc);
+  /* Escopo do salvamento: grafo inteiro (o comportamento de sempre) ou só
+     os nós selecionados, com o conteúdo e as ligações internas deles. */
+  box.append(E('label', '', 'Salvar o quê?'));
+  const nSel = [...selected].filter(id => nodes.has(id)).length;
+  let escopo = 'tudo';
+  const mkEscopo = (val, tit, desc, ativo) => {
+    const b = E('button', 'sv-opt' + (ativo ? ' sv-prim' : ''));
+    b.type = 'button';
+    if (val === 'sel' && !nSel) { b.disabled = true; b.style.opacity = '.45'; b.style.cursor = 'not-allowed'; }
+    const tx = E('span', 'sv-txt');
+    tx.append(E('span', 'sv-opt-t', tit), E('span', 'sv-opt-d', desc));
+    b.append(E('span', 'sv-ico', val === 'sel' ? '✂' : '🗂'), tx);
+    b.addEventListener('click', () => {
+      escopo = val;
+      for (const o of box.querySelectorAll('.sv-escopo')) o.classList.remove('sv-prim');
+      b.classList.add('sv-prim');
+    });
+    b.classList.add('sv-escopo');
+    b.dataset.escopo = val;
+    return b;
+  };
+  box.append(mkEscopo('tudo', 'Grafo inteiro', 'Todos os ' + nodes.size + ' nós do editor, como sempre foi.', true));
+  box.append(mkEscopo('sel', 'Só os nós selecionados (' + nSel + ')', nSel
+    ? 'Conteúdo e ligações internas da seleção. Ligações para nós de fora são anotadas e NÃO restauradas.'
+    : 'Selecione nós no editor (arraste uma caixa ou Shift/Ctrl+clique) para habilitar esta opção.', false));
   const acoes = E('div', 'xbtns');
   const bCanc = E('button', '', 'Cancelar'); bCanc.type = 'button';
   const bOk = E('button', 'primary', 'Salvar workflow'); bOk.type = 'button';
@@ -37333,8 +37422,14 @@ function svSalvarWorkflowDialog() {
       const dup = wfUserList.find(w => ((w.nome || '').trim().toLowerCase()) === nome.toLowerCase());
       if (dup && !window.confirm('Já existe um workflow chamado “' + nome + '”. Substituir pelo grafo atual?')) { salvando = false; return; }
       fechar();
-      wfUsuarioSalvar(nome, desc).then(rec => {
-        setStatus('Workflow salvo: ' + rec.nome + ' — abra a aba Workflows para reutilizar.');
+      const prom = escopo === 'sel' ? wfUsuarioSalvarSel(nome, desc) : wfUsuarioSalvar(nome, desc);
+      prom.then(rec => {
+        if (escopo === 'sel') {
+          setStatus('Workflow salvo (seleção): ' + rec.nome + ' — ' + (rec.nos || []).length + ' nós, ' + (rec.liga || []).length + ' ligações internas' +
+            ((rec.ext && rec.ext.length) ? '; ' + rec.ext.length + ' externas anotadas (não restauradas).' : '.'));
+        } else {
+          setStatus('Workflow salvo: ' + rec.nome + ' — abra a aba Workflows para reutilizar.');
+        }
         wfRepintaSeAberta();
       }).catch(() => setStatus('Não consegui salvar o workflow neste aparelho.', true));
     }).catch(() => { salvando = false; });
@@ -37385,7 +37480,7 @@ async function loadGraphData(data) {
    livre para o usuário ligar — o status avisa. Projeto vazio: o Output
    inserido vira o preview, como numa aplicação normal.
    ========================================================= */
-function svInserirGrafo(nosData, linksData, nome) {
+function svInserirGrafo(nosData, linksData, nome, extAbertos) {
   const lista = (nosData || []).filter(nd => nd && nd.type);
   if (!lista.length) { setStatus('Nada para adicionar: o grafo salvo está vazio.', true); return null; }
   const tinhaNos = nodes.size > 0;
@@ -37428,20 +37523,22 @@ function svInserirGrafo(nosData, linksData, nome) {
     frameAll();
   }
   setStatus('Grafo adicionado ao projeto' + (nome ? ' (' + nome + ')' : '') + ': ' + criados.length + ' nós novos, ' + ligados + ' ligações — o que já existia ficou intacto.' +
-    (outputIgnorado ? ' O Output do grafo inserido foi ignorado (já existe um): ligue a cadeia nova ao seu Output.' : ''));
+    (outputIgnorado ? ' O Output do grafo inserido foi ignorado (já existe um): ligue a cadeia nova ao seu Output.' : '') +
+    (extAbertos ? ' ' + extAbertos + ' ligação(ões) externas da seleção salva não foram restauradas (as pontas de fora não vieram juntas) — reconecte onde faltar.' : ''));
   return criados;
 }
 /* Adiciona um Workflow (pronto ou do usuário) ao projeto atual. */
-function wfInsere(id) {
+async function wfInsere(id) {
   const t = WF_TEMPLATES.concat(wfUserList).find(x => x.id === id);
   if (!t) return null;
+  const imgIds = await wfImportaImgs(t);
   const nosData = (t.nos || []).map((item, i) => {
     const [tipo, x, y, params] = item;
     const extra = item[4] || {};
-    return { id: i, type: tipo, x: x || 60, y: y || 120, params, collapsed: extra.collapsed, tf: extra.tf };
+    return { id: i, type: tipo, x: x || 60, y: y || 120, params, collapsed: extra.collapsed, tf: extra.tf, imgId: (extra.img != null && imgIds[extra.img] != null) ? imgIds[extra.img] : null };
   });
   const linksData = (t.liga || []).map(l => ({ from: l[0], to: l[1], input: l[2] || 0, out: l[3] || 0 }));
-  return svInserirGrafo(nosData, linksData, t.nome);
+  return svInserirGrafo(nosData, linksData, t.nome, (t.ext || []).length);
 }
 /* Adiciona o grafo de um ARQUIVO (.nodeimg.json) ao projeto atual:
    importa as imagens embutidas como o loadGraphData faz, e insere. */

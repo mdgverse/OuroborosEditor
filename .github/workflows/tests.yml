@@ -119,6 +119,8 @@ jobs:
         run: node tests/ramp-palette.test.mjs
       - name: Collage (estágios do vídeo, Instant, grupos)
         run: node tests/collage.test.mjs
+      - name: Workflows — salvar só a seleção
+        run: node tests/workflow-selecao.test.mjs
       - name: Interactive Tools (camadas, histórico, modos e integração)
         run: node tests/interactive-tools.test.mjs
       - name: PCB (análise da imagem, geometria determinística e paleta)
