@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.37.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -3032,6 +3032,16 @@ const NODE_TYPES = {
       NUM('smooth', 'Smoothness (segments)', 8, 800, 160),
       COL('cor', 'Color', '#000000'),
       NUM('opacity', 'Opacity (%)', 0, 100, 100),
+      NUM('silhouette', 'Silhouette threshold', 0, 100, 50),
+      NUM('inWeight', 'Inside weight (%)', 0, 400, 100),
+      NUM('outWeight', 'Outside weight (%)', 0, 400, 100),
+      NUM('taper', 'End taper (inside, %)', 0, 100, 0),
+      NUM('segPad', 'Segment padding (%)', 0, 50, 0),
+      NUM('outset', 'Boundary inset / outset', -50, 50, 0),
+      NUM('dash', 'Dash length', 0, 100, 0),
+      NUM('gap', 'Dash gap', 0, 100, 0),
+      ENUM('thinStyle', 'Thin stripes', [['line', 'Lines'], ['dots', 'Dots (pin matrix)']], 'line'),
+      NUM('bend', 'Field bend', -100, 100, 0),
     ],
   },
   /* PCB (1.20.0): transforma a imagem ligada numa composição de placa de
@@ -12741,6 +12751,54 @@ function makePcbPaletteControl(n) {
   render();
   return wrap;
 }
+/* LW_PURO_INI */
+/* Forma dos segmentos das tiras (Stripeform, 1.37.0): a silhueta divide
+   cada linha em trechos de dentro/fora, com peso próprio por lado,
+   pontas afiladas (taper), recuo das bordas (padding), deslocamento da
+   fronteira (inset/outset) e tracejado (dash). Tudo com padrão neutro:
+   desligado, devolve as larguras intactas (saída antiga idêntica).
+   Amostras = pontos ao longo de UMA linha. */
+function lwFormaSegmentos(larguras, dentro, op) {
+  const n = larguras.length;
+  const out = new Float32Array(n);
+  const escIn = op.inEsc == null ? 1 : op.inEsc, escOut = op.outEsc == null ? 1 : op.outEsc;
+  for (let i = 0; i < n; i++) out[i] = larguras[i] * (dentro[i] ? escIn : escOut);
+  /* fronteira: outset>0 expande os trechos de dentro; <0 encolhe */
+  let flags = dentro;
+  const outS = Math.round(op.outsetS || 0);
+  if (outS !== 0) {
+    flags = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      if (outS > 0) { let v = 0; for (let k = Math.max(0, i - outS); k <= Math.min(n - 1, i + outS); k++) if (dentro[k]) { v = 1; break; } flags[i] = v; }
+      else { let v = 1; for (let k = Math.max(0, i + outS); k <= Math.min(n - 1, i - outS); k++) if (!dentro[k]) { v = 0; break; } flags[i] = v; }
+    }
+    for (let i = 0; i < n; i++) if (flags[i] !== dentro[i]) out[i] = larguras[i] * (flags[i] ? escIn : escOut);
+  }
+  /* taper + padding por trecho de dentro */
+  const taper = Math.min(1, Math.max(0, op.taper || 0)), pad = Math.min(0.5, Math.max(0, op.pad || 0));
+  if (taper > 0 || pad > 0) {
+    let i = 0;
+    while (i < n) {
+      if (!flags[i]) { i++; continue; }
+      let j = i; while (j + 1 < n && flags[j + 1]) j++;
+      const L = j - i + 1, tL = taper * L, pL = pad * L;
+      for (let k = i; k <= j; k++) {
+        const dEnd = Math.min(k - i, j - k);
+        if (pL > 0 && dEnd < pL) { out[k] = 0; continue; }
+        if (tL > 0) out[k] *= Math.min(1, dEnd / tL);
+      }
+      i = j + 1;
+    }
+  }
+  /* tracejado ao longo da linha */
+  const dashS = Math.round(op.dashS || 0), gapS = Math.round(op.gapS || 0);
+  if (dashS > 0) {
+    const per = Math.max(1, dashS + gapS);
+    for (let i = 0; i < n; i++) if ((i % per) >= dashS) out[i] = 0;
+  }
+  return out;
+}
+/* LW_PURO_FIM */
 function lwRand(seed) {
   let t = seed >>> 0;
   return () => {
@@ -12775,10 +12833,21 @@ function lwRender(src, W, H, p, maskCv, bgCv) {
   const seed = Math.round(Number(p.seed) || 0);
   const S = clamp(Math.round(Number(p.smooth) || 160), 8, 800);
   const alpha = clamp(Number(p.opacity ?? 100), 0, 100) / 100;
-  const cx = W / 2, cy = H / 2, D = Math.hypot(W, H), spacing = D / N;
-  const cs = Math.cos(ang), sn = Math.sin(ang);
+  /* Stripeform (1.37.0): silhueta divide cada linha em dentro/fora.
+     Padrões neutros -> caminho antigo (uma fita contínua por linha). */
+  const thr = clamp((Number(p.silhouette ?? 50)) / 100, 0, 1);
+  const escIn = clamp(Number(p.inWeight ?? 100), 0, 400) / 100, escOut = clamp(Number(p.outWeight ?? 100), 0, 400) / 100;
+  const taper = clamp(Number(p.taper) || 0, 0, 100) / 100, padPct = clamp(Number(p.segPad) || 0, 0, 50) / 100;
+  const outst = clamp(Number(p.outset) || 0, -50, 50) / 100;
+  const dashP = clamp(Number(p.dash) || 0, 0, 100), gapP = clamp(Number(p.gap) || 0, 0, 100);
+  const dots = p.thinStyle === 'dots';
+  const bend = clamp(Number(p.bend) || 0, -100, 100) / 100;
+  const novo = escIn !== 1 || escOut !== 1 || taper > 0 || padPct > 0 || outst !== 0 || dashP > 0 || dots || bend !== 0;
   const path = new Path2D();
   const top = new Array(S + 1), bot = new Array(S + 1);
+  const dentro = new Uint8Array(S + 1), ls = new Float32Array(S + 1);
+  const cx = W / 2, cy = H / 2, D = Math.hypot(W, H), spacing = D / N;
+  const cs = Math.cos(ang), sn = Math.sin(ang);
   for (let i = 0; i < N; i++) {
     const v = (i - (N - 1) / 2) * spacing;
     const rnd = lwRand(seed * 7919 + i * 104729 + 1);
@@ -12794,7 +12863,8 @@ function lwRender(src, W, H, p, maskCv, bgCv) {
         lum = ((0.299 * px[idx] + 0.587 * px[idx + 1] + 0.114 * px[idx + 2]) / 255) * a + (1 - a);
       }
       const m = mk && x >= 0 && y >= 0 && x < W && y < H ? mk[(y * W + x) * 4] / 255 : (mk ? 0 : 1);
-      const dv = amp * spacing * (0.5 - lum);                  // wave: dark pixels push the line
+      dentro[k] = ((lum * m) < thr) ? 1 : 0; ls[k] = lum * m;   // silhueta (mask conta)
+      const dv = amp * spacing * (0.5 - lum) + bend * spacing * (lum - 0.5) * (v / spacing);                  // wave: dark pixels push the line
       const tp = st + (en - st) * t;                            // start -> end taper
       const sw = 1 + belly * Math.sin(Math.PI * t);              // midpoint swell / belly
       const nz = Math.max(0, 1 + vari * (0.6 * Math.sin(f1 * t * Math.PI * 2 + ph1) + 0.4 * jit * Math.sin(f2 * t * Math.PI * 2 + ph2)));
@@ -12802,11 +12872,34 @@ function lwRender(src, W, H, p, maskCv, bgCv) {
       top[k] = [u, v + dv + w / 2];
       bot[k] = [u, v + dv - w / 2];
     }
-    // closed ribbon: top edge forward, bottom edge backward (same winding for every line)
-    path.moveTo(top[0][0], top[0][1]);
-    for (let k = 1; k <= S; k++) path.lineTo(top[k][0], top[k][1]);
-    for (let k = S; k >= 0; k--) path.lineTo(bot[k][0], bot[k][1]);
-    path.closePath();
+    if (!novo) {
+      // closed ribbon: top edge forward, bottom edge backward (same winding for every line)
+      path.moveTo(top[0][0], top[0][1]);
+      for (let k = 1; k <= S; k++) path.lineTo(top[k][0], top[k][1]);
+      for (let k = S; k >= 0; k--) path.lineTo(bot[k][0], bot[k][1]);
+      path.closePath();
+      continue;
+    }
+    /* cada trecho contíguo vira a sua própria fita; pontos (dots)
+       viram células com a largura local (matriz de pinos) */
+    const larg = new Float32Array(S + 1);
+    for (let k = 0; k <= S; k++) larg[k] = top[k][1] - bot[k][1];
+    const form = lwFormaSegmentos(larg, dentro, { inEsc: escIn, outEsc: escOut, taper, pad: padPct, outsetS: outst * S * 0.3, dashS: (dashP / 100) * S, gapS: (gapP / 100) * S });
+    let k = 0;
+    while (k <= S) {
+      if (form[k] <= 0) { k++; continue; }
+      let j = k; while (j + 1 <= S && form[j + 1] > 0) j++;
+      for (let q = k; q <= j; q++) { const mid = (top[q][1] + bot[q][1]) / 2; top[q][1] = mid + form[q] / 2; bot[q][1] = mid - form[q] / 2; }
+      if (dots) {
+        for (let q = k; q <= j; q += 1) { path.moveTo(top[q][0], top[q][1]); path.lineTo(top[q][0], bot[q][1]); path.lineTo(top[q][0] + 0.1, bot[q][1]); path.lineTo(top[q][0] + 0.1, top[q][1]); path.closePath(); }
+      } else {
+        path.moveTo(top[k][0], top[k][1]);
+        for (let q = k + 1; q <= j; q++) path.lineTo(top[q][0], top[q][1]);
+        for (let q = j; q >= k; q--) path.lineTo(bot[q][0], bot[q][1]);
+        path.closePath();
+      }
+      k = j + 1;
+    }
   }
   g.setTransform(1, 0, 0, 1, cx, cy);
   g.rotate(ang);
