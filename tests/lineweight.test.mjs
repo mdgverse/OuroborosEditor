@@ -66,5 +66,6 @@ ck('silhouette usa luminance com máscara', /dentro\[k\] = \(\(lum \* m\) < thr\
 ck('padrões neutros', /NUM\('inWeight', 'Inside weight \(%\)', 0, 400, 100\)/.test(html) && /NUM\('taper', 'End taper \(inside, %\)', 0, 100, 0\)/.test(html));
 ck('shape legado inalterado', /NUM\('baseWeight', 'Base weight \(% of spacing\)', 0, 400, 100\)/.test(html) && /NUM\('waveAmp', 'Displacement \(% of spacing\)', 0, 200, 60\)/.test(html));
 ck('runner intocado', /return fx7Canvas\(a, \(s, W2, H2\) => lwRender\(s, W2, H2, p, m \? fx7SrcCanvas\(m\) : null, bgCv\)\);/.test(html));
-ck('versão alinhada', /const APP_VERSION = '1\.37\.0'/.test(html) && existsSync(new URL('../VERSION', import.meta.url)));
+import { readFileSync as rfs2 } from 'node:fs';
+ck('versão alinhada', html.includes("const APP_VERSION = '" + rfs2(new URL('../VERSION', import.meta.url), 'utf8').trim() + "';"));
 console.log('lineweight.test.mjs: ' + n + ' checks OK');
