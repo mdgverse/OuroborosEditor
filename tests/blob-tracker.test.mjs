@@ -15,8 +15,10 @@ const NUM = (key, label, min, max, def, step = 1) => ({ type: 'num', key, label,
 const ENUM = (key, label, options, def) => ({ type: 'enum', key, label, options, def });
 const COL = (key, label, def) => ({ type: 'color', key, label, def });
 const SEC = (key, label, tip, closed) => ({ type: 'sec', key, label, tip, closed: !!closed });
+const TXT = (key, label, def) => ({ type: 'text', key, label, def });
+const BTN = (key, label, action, button) => ({ type: 'button', key, label, action, button, def: '' });
 const blocoNo = extrai("  blobTracker: {\n    title: 'Blob Tracker'", '  glassStudio: {').replace(/^\s*blobTracker:\s*/, '').replace(/,\s*$/, '');
-const noDef = new Function('NUM', 'ENUM', 'COL', 'SEC', 'return (' + blocoNo + ')')(NUM, ENUM, COL, SEC);
+const noDef = new Function('NUM', 'ENUM', 'COL', 'SEC', 'TXT', 'BTN', 'return (' + blocoNo + ')')(NUM, ENUM, COL, SEC, TXT, BTN);
 const defs = noDef.params.filter(d => d.type !== 'sec');
 const por = Object.fromEntries(defs.map(d => [d.key, d]));
 
@@ -37,7 +39,9 @@ ok(por.connections.def === 'yes' && por.connect.def === 'chain' && por.line.def 
 ok(por.labelColor.def === '#FFFFFF' && por.shapeColor.def === '#FFFFFF' && por.bgColor.def === '#000000'
   && por.lineColor.def === '#FFFFFF' && por.junctionColor.def === '#FFFFFF' && por.arrowColor.def === '#FFFFFF',
   'cores: Label/Shape/Line/Junction/Arrow #FFFFFF, Background #000000');
-ok(noDef.params.filter(d => d.type === 'sec').length === 8, '8 seções (5 originais + Compositing & Detection, Box Visualization, Center & Captions)');
+ok(noDef.params.filter(d => d.type === 'sec').length === 15, '15 seções (8 legadas + 7 PRO)');
+const secsPro = noDef.params.filter(d => d.type === 'sec' && /^proSec/.test(d.key)).map(d => d.key);
+ok(['proSecSpawn', 'proSecGeral', 'proSecShape', 'proSecLines', 'proSecData', 'proSecTransf', 'proSecPresets'].every(k => secsPro.includes(k)), 'seções PRO presentes (Spawn/General/Shape/Lines/Data/Transform/Presets)');
 
 console.log('Blob Tracker · controles novos (2ª referência)');
 
@@ -57,7 +61,7 @@ ok(!por.centerMark && !por.placement && !por.textSize, 'Center Mark/Placement/Te
 console.log('Blob Tracker · detecção');
 
 const puro = extrai('/* BLOB_PURO_INI */', '/* BLOB_PURO_FIM */');
-const P = new Function(puro + '\nreturn { blobAnalisar, blobAtribuirIds, blobPaleta };')();
+const P = new Function(puro + '\nreturn { blobAnalisar, blobAtribuirIds, blobPaleta, blobProSinal, blobProFiltrar, blobProLigacoes, blobProDado, blobProJitter, blobProHash, blobProPresetLista, blobProPresetSalvar, blobProPresetPega, blobProPresetApaga, BLOB_PRO_KEYS };')();
 
 function cena(w, h, retangulos, fundo = 0, frente = 255) {
   const d = new Uint8ClampedArray(w * h * 4);
@@ -155,5 +159,77 @@ ok(uniforme.length === 0, 'região uniforme gigante continua respeitando o Max S
 
 ok(/blobTracker: \(n, \[a\]\) => \(a \? fx7Canvas/.test(html), 'RUN usa o pipeline de canvas existente (fx7Canvas)');
 ok(/rt\._blobPrev/.test(html) && /n\.runtime/.test(html), 'estado do tracking mora no runtime (nunca serializa)');
+
+
+console.log('BlobTracker PRO · painel (screenshots)');
+ok(por.proMode.def === 'pro' && por.proSpawnFrom.def === 'brightEdges', 'PRO ligado · Spawn From Bright + Edges');
+ok(por.proBright.def === 0.58 && por.proEdge.def === 0.55 && por.proSens.def === 1 && por.proDark.def === 0.41, 'Bright 0.58 · Edge 0.55 · Sensitivity 1.00 · Dark 0.41');
+ok(por.proDensity.def === 0.31 && por.proBoxScale.def === 1.74 && por.proBoxShape.def === 'square' && por.proBlock.def === 50, 'Density 0.31 · Box Scale 1.74 · Square · Block 50');
+ok(por.proZoomBox.def === 92 && por.proZoomAmt.def === 4.1 && por.proStroke.def === 0.9, 'Zoomed Box 92 · Zoom Amount 4.1 · Stroke 0.9');
+ok(por.proAcquire.def === '#A6FF00' && por.proLock.def === '#CFFF00' && por.proTag.def === '#FFFFFF' && por.proColorMode.def === 'twoTone', 'Acquire #A6FF00 · Lock #CFFF00 · Tag #FFFFFF · Two Tone');
+ok(por.proLinkMode.def === 'grid' && por.proLineShape.def === 'curved' && por.proLineStyle.def === 'dashed', 'Link Grid · Curved · Dashed');
+ok(por.proLineWidth.def === 1.6 && por.proLinksPer.def === 5 && por.proLinkReach.def === 2, 'Line Width 1.6 · Links Per Point 5 · Reach 2');
+ok(por.proDataStyle.def === 'digitsMeter' && por.proDataChance.def === 0.4, 'Data Digits + Meter · Chance 0.40');
+ok(por.proGamma.def === 1 && por.proContrast.def === 1 && por.proInvert.def === 'no' && por.proJitter.def === 0, 'Gamma 1 · Contrast 1 · Invert off · Jitter 0');
+ok(por.proShowSource.def === 'yes' && por.proShowSpawn.def === 'no', 'Show Source on · Show Spawn off');
+ok(por.proPresetSaveBtn.action === 'blobProSave' && por.proPresetApplyBtn.action === 'blobProApply' && por.proPresetDelBtn.action === 'blobProDel', 'Presets PRO ligados');
+
+console.log('BlobTracker PRO · spawn (sinal real da imagem)');
+const proBase = { proMode: 'pro', proSpawnFrom: 'brightEdges', proBright: 0.58, proEdge: 0.55, proSens: 1, proDark: 0.41, proGamma: 1, proContrast: 1, proInvert: 'no', proDensity: 1, proBlock: 50, minSize: 0.001, maxSize: 1, maxBlobs: 500, merge: 0, softness: 0 };
+const flores = P.blobAnalisar(cena(W, H, [[10, 10, 29, 29], [60, 40, 84, 64]]), W, H, proBase);
+ok(flores.length >= 2, 'PRO detecta as regiões claras sobre fundo escuro', flores.length);
+function xadrez(w, h, c) {
+  const d = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, v = ((x / c | 0) + (y / c | 0)) % 2 ? 150 : 110;
+    d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+  }
+  return d;
+}
+const soBordas = P.blobAnalisar(xadrez(W, H, 6), W, H, { ...proBase, proSpawnFrom: 'edges' });
+const soBrilho = P.blobAnalisar(xadrez(W, H, 6), W, H, { ...proBase, proSpawnFrom: 'bright' });
+ok(soBordas.length >= 4, 'Spawn From = Edges enxerga a textura (não é só brilho)', soBordas.length);
+ok(soBrilho.length < soBordas.length, 'Spawn From = Bright não inventa as bordas', soBrilho.length + '/' + soBordas.length);
+const mPro = {}, mProBaixa = {};
+P.blobAnalisar(cena(W, H, [[10, 10, 29, 29]]), W, H, { ...proBase, proSens: 0.15 }, mProBaixa);
+P.blobAnalisar(cena(W, H, [[10, 10, 29, 29]]), W, H, proBase, mPro);
+const contaM = m => m.masc.reduce((a, v) => a + v, 0);
+ok(contaM(mPro) >= contaM(mProBaixa) && contaM(mProBaixa) > 0, 'Spawn Sensitivity sobe a máscara sem colapsar em zero', contaM(mProBaixa) + '->' + contaM(mPro));
+ok(mPro.masc[15 * W + 15] === 1 && mPro.masc[0] === 0, 'Show Spawn expõe a máscara real do spawn');
+const sigEscuro = P.blobProSinal(cena(W, H, [[0, 0, 99, 79]], 0, 40), W, H, proBase);
+const sigInv = P.blobProSinal(cena(W, H, [[0, 0, 99, 79]], 0, 40), W, H, { ...proBase, proInvert: 'yes' });
+ok(sigInv[0] > sigEscuro[0], 'Invert muda o sinal de spawn');
+const sigGama = P.blobProSinal(cena(W, H, [[0, 0, 99, 79]], 0, 90), W, H, { ...proBase, proGamma: 0.4, proSpawnFrom: 'bright' });
+const sigGama2 = P.blobProSinal(cena(W, H, [[0, 0, 99, 79]], 0, 90), W, H, { ...proBase, proGamma: 2.5, proSpawnFrom: 'bright' });
+ok(sigGama[0] > sigGama2[0], 'Gamma muda o sinal de spawn');
+
+console.log('BlobTracker PRO · densidade, blocos, links, dados, jitter, presets');
+const fake = Array.from({ length: 20 }, (_, i) => ({ x0: i * 10, y0: 0, x1: i * 10 + 5, y1: 5, cx: i * 10, cy: 2, area: 100 - i, frac: 0.01, poly: [] }));
+ok(P.blobProFiltrar(fake, { proDensity: 0.02, proBlock: 50 }, 400, 400).length === 10, 'Point Density limita o total emitido (0.02 -> teto 10)');
+ok(P.blobProFiltrar(fake, { proDensity: 1, proBlock: 50 }, 400, 400).length === 20, 'Point Density 1 mantém tudo');
+const grande = [{ x0: 0, y0: 0, x1: 199, y1: 199, cx: 100, cy: 100, area: 40000, frac: 0.25, poly: [] }];
+ok(P.blobProFiltrar(grande, { proDensity: 1, proBlock: 50 }, 400, 400).length >= 9, 'Block Size divide região grande em células');
+const grade = [0, 1, 2, 3].map(i => ({ id: i + 1, cx: (i % 2) * 10, cy: (i / 2 | 0) * 10 }));
+ok(P.blobProLigacoes(grade, { proLinkMode: 'grid', proLinksPer: 1, proLinkReach: 2 }).length === 2, 'Links Per Point = 1 limita o grau');
+ok(P.blobProLigacoes(grade, { proLinkMode: 'grid', proLinksPer: 5, proLinkReach: 2 }).length >= 4, 'Links Per Point = 5 liga a vizinhança');
+ok(P.blobProLigacoes(grade, { proLinkMode: 'chain', proLinksPer: 5, proLinkReach: 2 }).length === 3, 'Chain liga na ordem dos IDs');
+ok(P.blobProLigacoes(grade, { proLinkMode: 'none' }).length === 0, 'Link Mode None: sem linhas');
+const d7a = P.blobProDado(7);
+ok(d7a.digitos === P.blobProDado(7).digitos && d7a.medidor >= 0 && d7a.medidor < 1, 'dados estáveis por ID');
+ok(JSON.stringify(P.blobProJitter(5, 0, 40)) === '[0,0]', 'Signal Jitter 0 é neutro');
+ok(JSON.stringify(P.blobProJitter(5, 0.6, 40)) === JSON.stringify(P.blobProJitter(5, 0.6, 40)), 'jitter determinístico por ID');
+let listaP = P.blobProPresetSalvar([], 'Meu look', { proBright: 0.7, proSens: 0.5, lixo: 1 });
+ok(listaP.length === 1 && listaP[0].params.proBright === 0.7 && !('lixo' in listaP[0].params), 'preset salva só as chaves PRO');
+ok(P.blobProPresetPega(listaP, 'Meu look').params.proSens === 0.5, 'preset aplicado pelo nome');
+listaP = P.blobProPresetApaga(listaP, 'Meu look');
+ok(listaP.length === 0 && P.blobProPresetLista('nao-json').length === 0, 'preset apagado; JSON inválido não quebra');
+ok(P.BLOB_PRO_KEYS.includes('proSens') && P.BLOB_PRO_KEYS.length >= 30, 'conjunto de chaves PRO do preset');
+const qq1 = P.blobAtribuirIds([], P.blobAnalisar(cena(W, H, [[10, 10, 29, 29]]), W, H, base), 1);
+const qq2 = P.blobAtribuirIds(qq1.blobs, P.blobAnalisar(cena(W, H, [[11, 10, 30, 29]]), W, H, base), qq1.proxId);
+ok(qq1.blobs.every(b => b.novo), 'quadro novo: tudo Acquire');
+ok(qq2.blobs.length === 1 && qq2.blobs[0].novo === false, 'região casada vira Lock (Two Tone)');
+ok(/params\.proMode = 'legacy'/.test(html), 'projeto antigo migra para Legacy');
+ok(/proShowSpawn === 'yes'/.test(html) && /blobProOverlay\(srcCanvas/.test(html), 'Show Spawn e overlay PRO ligados no render');
+ok(/blobProSave/.test(html) && /localStorage/.test(html), 'ações de preset ligadas (localStorage)');
 
 process.exit(resumo() ? 0 : 1);

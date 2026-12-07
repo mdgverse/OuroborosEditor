@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -3908,6 +3908,40 @@ const NODE_TYPES = {
       COL('labelColor', 'Label Color', '#FFFFFF'), COL('shapeColor', 'Shape Color', '#FFFFFF'),
       COL('bgColor', 'Background Color', '#000000'), COL('lineColor', 'Line Color', '#FFFFFF'),
       COL('junctionColor', 'Junction Color', '#FFFFFF'), COL('arrowColor', 'Arrow Color', '#FFFFFF'),
+      SEC('proSecSpawn', 'Spawn (PRO)', 'BlobTracker PRO: where tracked points are born — spawn signal from brightness and edges of the source image.', true),
+      ENUM('proMode', 'Mode', [['pro', 'PRO'], ['legacy', 'Legacy (pre-PRO)']], 'pro'),
+      ENUM('proSpawnFrom', 'Spawn From', [['brightEdges', 'Bright + Edges'], ['bright', 'Bright'], ['edges', 'Edges'], ['dark', 'Dark']], 'brightEdges'),
+      NUM('proBright', 'Bright Level', 0, 1, 0.58, 0.01), NUM('proEdge', 'Edge Strength', 0, 1, 0.55, 0.01),
+      NUM('proSens', 'Spawn Sensitivity', 0, 1, 1, 0.01), NUM('proDark', 'Dark Level', 0, 1, 0.41, 0.01),
+      ENUM('proShowSpawn', 'Show Spawn', [['no', 'Off'], ['yes', 'On']], 'no'),
+      SEC('proSecGeral', 'General (PRO)', 'Signal conditioning applied before spawn: gamma, invert, contrast.', true),
+      NUM('proGamma', 'Gamma', 0.2, 3, 1, 0.01), NUM('proContrast', 'Contrast', 0, 3, 1, 0.01),
+      ENUM('proInvert', 'Invert', [['no', 'Off'], ['yes', 'On']], 'no'),
+      SEC('proSecShape', 'Shape (PRO)', 'Boxes drawn for each tracked element; Two Tone paints new elements with Acquire Color and matched ones with Lock Color.', true),
+      NUM('proDensity', 'Point Density', 0, 1, 0.31, 0.01), NUM('proBoxScale', 'Box Scale', 0.2, 4, 1.74, 0.01),
+      ENUM('proBoxShape', 'Box Shape', [['square', 'Square'], ['rect', 'Rectangle'], ['circle', 'Circle'], ['diamond', 'Diamond']], 'square'),
+      NUM('proBlock', 'Block Size', 8, 200, 50), NUM('proZoomBox', 'Zoomed Box', 0, 100, 92),
+      NUM('proZoomAmt', 'Zoom Amount', 1, 8, 4.1, 0.1), NUM('proStroke', 'Box Stroke', 0, 5, 0.9, 0.1),
+      COL('proAcquire', 'Acquire Color', '#A6FF00'), COL('proLock', 'Lock Color', '#CFFF00'), COL('proTag', 'Tag Color', '#FFFFFF'),
+      ENUM('proColorMode', 'Color Mode', [['twoTone', 'Two Tone'], ['acquire', 'Acquire Only'], ['lock', 'Lock Only']], 'twoTone'),
+      NUM('proJitter', 'Signal Jitter', 0, 1, 0, 0.01),
+      SEC('proSecLines', 'Lines (PRO)', 'Graph between tracked elements: neighbourhood links, curved or straight, dashed or solid.', true),
+      ENUM('proLinkMode', 'Link Mode', [['grid', 'Grid'], ['nearest', 'Nearest'], ['chain', 'Chain'], ['none', 'None']], 'grid'),
+      ENUM('proLineShape', 'Line Shape', [['curved', 'Curved'], ['straight', 'Straight']], 'curved'),
+      ENUM('proLineStyle', 'Line Style', [['dashed', 'Dashed'], ['solid', 'Solid'], ['dotted', 'Dotted']], 'dashed'),
+      NUM('proLineWidth', 'Line Width', 0, 10, 1.6, 0.1), NUM('proLinksPer', 'Links Per Point', 1, 12, 5), NUM('proLinkReach', 'Link Reach', 0.5, 6, 2, 0.1),
+      SEC('proSecData', 'Data (PRO)', 'Numeric labels and meters attached to tracked elements.', true),
+      ENUM('proDataStyle', 'Data Style', [['digitsMeter', 'Digits + Meter'], ['digits', 'Digits'], ['meter', 'Meter'], ['off', 'Off']], 'digitsMeter'),
+      NUM('proDataChance', 'Data Chance', 0, 1, 0.4, 0.01),
+      SEC('proSecTransf', 'Transform (PRO)', 'Placement of the PRO output: position and size in % of the frame (0/100 = untouched). Show Source off exports the overlay on transparency.', true),
+      ENUM('proShowSource', 'Show Source', [['yes', 'On'], ['no', 'Off']], 'yes'),
+      NUM('proPosX', 'Position X', -200, 200, 0), NUM('proPosY', 'Position Y', -200, 200, 0),
+      NUM('proSizeW', 'Size W', 10, 400, 100), NUM('proSizeH', 'Size H', 10, 400, 100),
+      SEC('proSecPresets', 'Presets (PRO)', 'Save/apply/delete the full PRO parameter set by name (stored in this browser, like theme presets).', true),
+      TXT('proPresetName', 'Preset Name', 'My PRO look'),
+      BTN('proPresetSaveBtn', 'Presets', 'blobProSave', 'Save preset'),
+      BTN('proPresetApplyBtn', 'Presets', 'blobProApply', 'Apply preset'),
+      BTN('proPresetDelBtn', 'Presets', 'blobProDel', 'Delete preset'),
     ],
   },
   glassStudio: {
@@ -12991,6 +13025,26 @@ function makeActionButton(n, p) {
       if (n.ui.seed) n.ui.seed();
       markDirty(n.id); requestRender(); commit();
     }
+    else if (p.action === 'blobProSave' || p.action === 'blobProApply' || p.action === 'blobProDel') {
+      const CHAVE = 'blobpro:presets:v1';
+      let lista = blobProPresetLista(localStorage.getItem(CHAVE));
+      const nome = n.params.proPresetName || '';
+      if (p.action === 'blobProSave') {
+        lista = blobProPresetSalvar(lista, nome, n.params);
+        localStorage.setItem(CHAVE, JSON.stringify(lista));
+        setStatus('BlobTracker PRO preset saved: ' + (String(nome).trim() || 'PRO preset'));
+      } else if (p.action === 'blobProDel') {
+        lista = blobProPresetApaga(lista, nome);
+        localStorage.setItem(CHAVE, JSON.stringify(lista));
+        setStatus('BlobTracker PRO preset deleted.');
+      } else {
+        const pr = blobProPresetPega(lista, nome);
+        if (!pr) { setStatus('No BlobTracker PRO preset saved yet.'); return; }
+        for (const kP of BLOB_PRO_KEYS) if (kP in pr.params) { n.params[kP] = pr.params[kP]; if (n.ui[kP]) n.ui[kP](); }
+        setStatus('BlobTracker PRO preset applied: ' + pr.nome);
+      }
+      markDirty(n.id); requestRender(); commit();
+    }
     else if (p.action === 'openRampa') rampaEditorAbre(n);
     else if (p.action === 'rampaPalGerar') rampaPalGerar(n);
     else if (p.action === 'openWarpPuppet') warpEditorAbre(n);
@@ -14215,12 +14269,153 @@ function blobSuaviza(lum, w, h, r) {
   }
   return out;
 }
+/* ---- BlobTracker PRO (1.38.0): núcleo puro --------------------------
+   Hash determinístico por ID: a mesma região mantém cor de dados,
+   sorteio de zoom/jitter entre ajustes e quadros (nada reembaralha). */
+function blobProHash(id, sal) {
+  let t = (Math.imul(Number(id) || 0, 2654435761) ^ Math.imul(Number(sal) || 0, 40503)) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), 2246822519) >>> 0;
+  return ((t ^ (t >>> 13)) >>> 0) / 4294967296;
+}
+/* Sinal de spawn PRO: luminância condicionada (gamma/contraste/invert)
+   combinada com resposta de brilho, de escuridão e de borda (gradiente).
+   `Spawn From` escolhe a combinação; o limiar cai com a Spawn
+   Sensitivity SEM colapsar (piso 0.10) — máscara monotônica nela. */
+function blobProSinal(data, w, h, o) {
+  const gama = Math.min(3, Math.max(0.2, Number(o.proGamma ?? 1)));
+  const contr = Math.min(3, Math.max(0, Number(o.proContrast ?? 1)));
+  const inv = o.proInvert === 'yes';
+  const lum0 = blobLuminancia(data, w, h);
+  const lum = new Float32Array(lum0.length);
+  for (let i = 0; i < lum0.length; i++) {
+    let v = Math.pow(Math.min(1, Math.max(0, lum0[i])), gama);
+    v = Math.min(1, Math.max(0, (v - 0.5) * contr + 0.5));
+    lum[i] = inv ? 1 - v : v;
+  }
+  const brilhoN = Math.min(0.99, Math.max(0, Number(o.proBright ?? 0.58)));
+  const escuroN = Math.min(1, Math.max(0.01, Number(o.proDark ?? 0.41)));
+  const bordaF = Math.min(1, Math.max(0, Number(o.proEdge ?? 0.55)));
+  const modo = o.proSpawnFrom || 'brightEdges';
+  const sinal = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    const gx = lum[y * w + Math.min(w - 1, x + 1)] - lum[y * w + Math.max(0, x - 1)];
+    const gy = lum[Math.min(h - 1, y + 1) * w + x] - lum[Math.max(0, y - 1) * w + x];
+    const borda = Math.min(1, Math.hypot(gx, gy) * 3) * bordaF;
+    const brilho = Math.min(1, Math.max(0, (lum[i] - brilhoN) / (1 - brilhoN)));
+    const escuro = Math.min(1, Math.max(0, (escuroN - lum[i]) / escuroN));
+    sinal[i] = modo === 'bright' ? brilho : modo === 'edges' ? borda : modo === 'dark' ? escuro : Math.max(brilho, borda);
+  }
+  return sinal;
+}
+/* Pós-filtro PRO: Block Size divide caixas maiores que o bloco em
+   células; Point Density limita o total (maiores primeiro, estável). */
+function blobProFiltrar(blobs, o, w, h) {
+  const bloco = Math.max(4, (Number(o.proBlock ?? 50)) * (Math.min(w, h) / 400));
+  let saida = [];
+  for (const b of blobs || []) {
+    const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
+    if (bw <= bloco * 1.5 && bh <= bloco * 1.5) { saida.push(b); continue; }
+    const nx = Math.max(1, Math.round(bw / bloco)), ny = Math.max(1, Math.round(bh / bloco));
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x0 = Math.round(b.x0 + i * bw / nx), x1 = Math.round(b.x0 + (i + 1) * bw / nx) - 1;
+      const y0 = Math.round(b.y0 + j * bh / ny), y1 = Math.round(b.y0 + (j + 1) * bh / ny) - 1;
+      if (x1 < x0 || y1 < y0) continue;
+      saida.push({ ...b, x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, frac: (b.frac || 0) / (nx * ny), area: Math.max(1, Math.round((b.area || 1) / (nx * ny))), poly: [] });
+    }
+  }
+  const dens = Math.min(1, Math.max(0, Number(o.proDensity ?? 0.31)));
+  const teto = Math.round(dens * 500);
+  saida.sort((a, b2) => (b2.area - a.area) || (a.y0 - b2.y0) || (a.x0 - b2.x0));
+  saida = saida.slice(0, Math.max(0, teto));
+  saida.sort((a, b2) => (a.y0 - b2.y0) || (a.x0 - b2.x0));
+  return saida;
+}
+/* Ligações PRO: vizinhança real entre centróides. Grid/Nearest usam
+   raio = Link Reach × distância mediana ao vizinho mais próximo e o
+   teto Links Per Point por elemento; Chain segue a ordem dos IDs. */
+function blobProLigacoes(blobs, o) {
+  const n = (blobs || []).length;
+  if (n < 2 || (o.proLinkMode || 'grid') === 'none') return [];
+  const por = Math.max(1, Math.round(Number(o.proLinksPer ?? 5)));
+  if ((o.proLinkMode || 'grid') === 'chain') {
+    const ordem = blobs.map((b, i) => i).sort((x, y) => blobs[x].id - blobs[y].id);
+    const pares = [];
+    for (let i = 1; i < ordem.length; i++) pares.push([ordem[i - 1], ordem[i]]);
+    return pares;
+  }
+  const alcance = Math.min(6, Math.max(0.5, Number(o.proLinkReach ?? 2)));
+  const nn = blobs.map((b, i) => {
+    let m = Infinity;
+    blobs.forEach((c, j) => { if (j !== i) m = Math.min(m, Math.hypot(b.cx - c.cx, b.cy - c.cy)); });
+    return m;
+  }).filter(v => isFinite(v)).sort((a, b2) => a - b2);
+  const raio = alcance * (nn.length ? nn[Math.floor(nn.length / 2)] : 0);
+  if (!(raio > 0)) return [];
+  const cand = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const d = Math.hypot(blobs[i].cx - blobs[j].cx, blobs[i].cy - blobs[j].cy);
+    if (d <= raio) cand.push([d, i, j]);
+  }
+  cand.sort((a, b2) => a[0] - b2[0]);
+  const grau = new Array(n).fill(0), vistos = new Set(), pares = [];
+  for (const [, i, j] of cand) {
+    if (grau[i] >= por || grau[j] >= por) continue;
+    const chave = i + '-' + j;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave); grau[i]++; grau[j]++; pares.push([i, j]);
+  }
+  return pares;
+}
+/* Dados por elemento: dígitos + medidor derivados do ID (estáveis). */
+function blobProDado(id) {
+  const a = blobProHash(id, 11), b = blobProHash(id, 23);
+  return { digitos: a.toFixed(2), medidor: b };
+}
+/* Jitter determinístico por ID: 0 = neutro; cresce com Signal Jitter. */
+function blobProJitter(id, qtd, escala) {
+  const a = Number(qtd || 0);
+  if (a <= 0) return [0, 0];
+  return [(blobProHash(id, 31) - 0.5) * 2 * a * escala, (blobProHash(id, 47) - 0.5) * 2 * a * escala];
+}
+/* Presets PRO (lista em JSON no navegador, padrão dos theme presets):
+   salvar/aplicar/apagar puros sobre a lista de {nome, params}. */
+const BLOB_PRO_KEYS = ['proMode', 'proSpawnFrom', 'proBright', 'proEdge', 'proSens', 'proDark', 'proGamma', 'proContrast', 'proInvert', 'proDensity', 'proBoxScale', 'proBoxShape', 'proBlock', 'proZoomBox', 'proZoomAmt', 'proStroke', 'proAcquire', 'proLock', 'proTag', 'proColorMode', 'proJitter', 'proLinkMode', 'proLineShape', 'proLineStyle', 'proLineWidth', 'proLinksPer', 'proLinkReach', 'proDataStyle', 'proDataChance', 'proShowSource', 'proPosX', 'proPosY', 'proSizeW', 'proSizeH'];
+function blobProPresetLista(json) {
+  try { const v = JSON.parse(json || '[]'); return Array.isArray(v) ? v.filter(p2 => p2 && p2.nome && p2.params) : []; } catch (_) { return []; }
+}
+function blobProPresetSalvar(lista, nome, params) {
+  const nm = String(nome || '').trim() || 'PRO preset';
+  const limpo = {};
+  for (const k of BLOB_PRO_KEYS) if (params && k in params) limpo[k] = params[k];
+  const saida = (lista || []).filter(p2 => p2.nome !== nm);
+  saida.push({ nome: nm, params: limpo });
+  return saida;
+}
+function blobProPresetPega(lista, nome) {
+  const nm = String(nome || '').trim();
+  return (lista || []).find(p2 => p2.nome === nm) || (lista || [])[0] || null;
+}
+function blobProPresetApaga(lista, nome) {
+  const nm = String(nome || '').trim();
+  return (lista || []).filter(p2 => p2.nome !== nm);
+}
 function blobAnalisar(data, w, h, o, saida) {
   const sens = Math.min(1, Math.max(0, Number(o.sensitivity ?? 0.51)));
   const limiar = 1 - sens;
   let lum = blobSuaviza(blobLuminancia(data, w, h), w, h, Math.round(Math.min(1, Math.max(0, Number(o.softness ?? 0.8))) * 3));
   const total = w * h;
   const masc = new Uint8Array(total);
+  /* PRO (1.38.0): a máscara nasce do sinal de spawn (brilho+bordas com
+     gamma/contraste/invert); o restante do pipeline (componentes,
+     subdivisão, tamanhos, IDs) é o mesmo do legado. */
+  if (o.proMode === 'pro') {
+    const sinal = blobProSinal(data, w, h, o);
+    const thrP = 0.55 - 0.45 * Math.min(1, Math.max(0, Number(o.proSens ?? 1)));
+    for (let i = 0; i < total; i++) masc[i] = sinal[i] >= thrP ? 1 : 0;
+    if (saida) { saida.masc = masc; saida.sinal = sinal; }
+    return blobAnalisarComponentes(data, w, h, o, saida, masc, lum);
+  }
   let claros = 0;
   for (let i = 0; i < total; i++) { if (lum[i] >= limiar) { masc[i] = 1; claros++; } }
   /* Polaridade pela BORDA do quadro (o fundo encosta na borda): se a borda
@@ -14248,6 +14443,12 @@ function blobAnalisar(data, w, h, o, saida) {
     }
   }
   if (saida) saida.masc = masc;   // Debug Mask desenha exatamente esta máscara
+  return blobAnalisarComponentes(data, w, h, o, saida, masc, lum);
+}
+/* Componentes conexos + Merge + subdivisão + filtro de tamanho (legado
+   e PRO compartilham; PRO aplica o pós-filtro no fim). */
+function blobAnalisarComponentes(data, w, h, o, saida, masc, lum) {
+  const total = w * h;
   /* componentes conexos (duas passagens com union-find) */
   const rot = new Int32Array(total).fill(-1);
   const pai = [];
@@ -14356,6 +14557,7 @@ function blobAnalisar(data, w, h, o, saida) {
     .sort((a, b2) => b2.area - a.area)
     .slice(0, maxB)
     .sort((a, b2) => (a.y0 - b2.y0) || (a.x0 - b2.x0));
+  if (o.proMode === 'pro') blobs = blobProFiltrar(blobs, o, w, h);
   return blobs;
 }
 /* IDs estáveis: casa cada blob novo com o anterior mais próximo (e de
@@ -14377,11 +14579,12 @@ function blobAtribuirIds(anteriores, blobs, proxId, w, h, persist) {
   }));
   pares.sort((x, y) => x[0] - y[0]);
   const usadoB = new Set(), usadoA = new Set();
-  const saida = (blobs || []).map(b => ({ ...b, id: 0, miss: 0, alpha: 1, ghost: false }));
+  const saida = (blobs || []).map(b => ({ ...b, id: 0, miss: 0, alpha: 1, ghost: false, novo: true }));
   for (const [custo, bi, ai] of pares) {
     if (usadoB.has(bi) || usadoA.has(ai)) continue;
     if (custo > teto) continue;
     saida[bi].id = anteriores[ai].id;
+    saida[bi].novo = false;   // casou com o quadro anterior = Lock (PRO)
     usadoB.add(bi); usadoA.add(ai);
   }
   for (const b of saida) if (!b.id) b.id = proxId++;
@@ -14400,6 +14603,97 @@ function blobAtribuirIds(anteriores, blobs, proxId, w, h, persist) {
 }
 /* BLOB_PURO_FIM */
 
+/* Overlay BlobTracker PRO (1.38.0): caixas/linhas/dados nascem dos
+   blobs reais (IDs estáveis); Transform desloca/escala o conjunto;
+   jitter por ID desloca caixa+linha+rótulo juntos. */
+function blobProOverlay(srcCanvas, W, H, p, blobs, aw, ah) {
+  const ov = fx7NewCanvas(W, H), g2 = ov.getContext('2d');
+  const sx = W / aw, sy = H / ah, k = Math.min(4, Math.max(0.5, W / 640));
+  const escalaJ = Math.min(W, H) / 18;
+  const centros = blobs.map(b => {
+    const [jx, jy] = blobProJitter(b.id, p.proJitter, escalaJ);
+    return [b.cx * sx + jx, b.cy * sy + jy];
+  });
+  const corDe = b => p.proColorMode === 'acquire' ? (p.proAcquire || '#A6FF00')
+    : p.proColorMode === 'lock' ? (p.proLock || '#CFFF00')
+    : (b.novo ? (p.proAcquire || '#A6FF00') : (p.proLock || '#CFFF00'));
+  g2.save();
+  g2.translate(W / 2 + (Number(p.proPosX) || 0) / 100 * W, H / 2 + (Number(p.proPosY) || 0) / 100 * H);
+  g2.scale((Number(p.proSizeW) || 100) / 100, (Number(p.proSizeH) || 100) / 100);
+  g2.translate(-W / 2, -H / 2);
+  /* linhas do grafo */
+  const pares = blobProLigacoes(blobs, p);
+  if (pares.length) {
+    g2.save();
+    g2.lineWidth = Math.max(0.4, (Number(p.proLineWidth) || 0) * k);
+    if (p.proLineStyle === 'dashed') g2.setLineDash([6 * k, 4 * k]);
+    else if (p.proLineStyle === 'dotted') { g2.setLineDash([0.1, 5 * k]); g2.lineCap = 'round'; }
+    for (const [i, j] of pares) {
+      const a = centros[i], b2 = centros[j];
+      g2.strokeStyle = corDe(blobs[i]);
+      g2.globalAlpha = 0.85 * Math.min(blobs[i].alpha === undefined ? 1 : blobs[i].alpha, blobs[j].alpha === undefined ? 1 : blobs[j].alpha);
+      g2.beginPath(); g2.moveTo(a[0], a[1]);
+      if (p.proLineShape === 'curved') {
+        const mx = (a[0] + b2[0]) / 2, my = (a[1] + b2[1]) / 2;
+        const dx = b2[0] - a[0], dy = b2[1] - a[1], d = Math.hypot(dx, dy) || 1;
+        g2.quadraticCurveTo(mx - dy / d * d * 0.16, my + dx / d * d * 0.16, b2[0], b2[1]);
+      } else g2.lineTo(b2[0], b2[1]);
+      g2.stroke();
+    }
+    g2.restore();
+  }
+  /* caixas (com zoom) + centros */
+  const zoomQtd = Math.min(1, Math.max(0, (Number(p.proZoomBox) || 0) / 100));
+  const zoomVez = Math.max(1, Number(p.proZoomAmt) || 1);
+  blobs.forEach((b, bi) => {
+    const aB = b.alpha === undefined ? 1 : b.alpha;
+    const bwA = (b.x1 - b.x0 + 1) * sx, bhA = (b.y1 - b.y0 + 1) * sy;
+    const esc = Number(p.proBoxScale) || 1;
+    let bw = bwA * esc, bh = bhA * esc;
+    if (p.proBoxShape === 'square') { const m = Math.max(bw, bh); bw = m; bh = m; }
+    const [cxp, cyp] = centros[bi];
+    const x = cxp - bw / 2, y = cyp - bh / 2;
+    const cor = corDe(b);
+    const ehZoom = zoomQtd > 0 && blobProHash(b.id, 7) < zoomQtd && Math.min(bw, bh) >= 24;
+    g2.save();
+    g2.globalAlpha = aB;
+    if (ehZoom) {
+      const sw2 = bwA / zoomVez, sh2 = bhA / zoomVez;
+      g2.beginPath(); g2.rect(x, y, bw, bh); g2.clip();
+      g2.drawImage(srcCanvas, b.cx * sx - sw2 / 2, b.cy * sy - sh2 / 2, sw2, sh2, x, y, bw, bh);
+    }
+    g2.strokeStyle = cor;
+    g2.lineWidth = Math.max(0.4, (Number(p.proStroke) || 0) * k * 1.6);
+    g2.beginPath();
+    if (p.proBoxShape === 'circle') g2.ellipse(cxp, cyp, bw / 2, bh / 2, 0, 0, 6.2832);
+    else if (p.proBoxShape === 'diamond') { g2.moveTo(cxp, y); g2.lineTo(x + bw, cyp); g2.lineTo(cxp, y + bh); g2.lineTo(x, cyp); g2.closePath(); }
+    else g2.rect(x, y, bw, bh);
+    g2.stroke();
+    g2.fillStyle = cor;
+    g2.fillRect(cxp - 1.6 * k, cyp - 1.6 * k, 3.2 * k, 3.2 * k);
+    g2.restore();
+    /* dados: dígitos/medidor sorteados por ID, gate pela Data Chance */
+    if ((p.proDataStyle || 'digitsMeter') !== 'off' && blobProHash(b.id, 13) < Math.min(1, Math.max(0, Number(p.proDataChance ?? 0.4)))) {
+      const dado = blobProDado(b.id);
+      g2.save();
+      g2.globalAlpha = aB;
+      g2.fillStyle = p.proTag || '#FFFFFF';
+      g2.font = '600 ' + Math.max(7, 10 * k) + 'px system-ui, sans-serif';
+      g2.textBaseline = 'alphabetic';
+      const ty = Math.max(9 * k, y - 3 * k);
+      if (p.proDataStyle !== 'meter') g2.fillText('#' + b.id + ' ' + dado.digitos, x, ty);
+      if (p.proDataStyle !== 'digits') {
+        const mw = Math.max(14 * k, Math.min(46 * k, bw));
+        g2.fillRect(x, ty + 2 * k, mw * dado.medidor, 2.4 * k);
+        g2.globalAlpha = aB * 0.35;
+        g2.fillRect(x, ty + 2 * k, mw, 2.4 * k);
+      }
+      g2.restore();
+    }
+  });
+  g2.restore();
+  return ov;
+}
 function fxBlobTrack(srcCanvas, W, H, p, runtime) {
   const cv = fx7NewCanvas(W, H);
   const g = cv.getContext('2d', { willReadFrequently: true });
@@ -14414,10 +14708,10 @@ function fxBlobTrack(srcCanvas, W, H, p, runtime) {
   try { dados = mg.getImageData(0, 0, aw, ah).data; } catch (_) { return cv; }
   const rt = runtime || (runtime = {});
   const saida = {};
-  const achados = blobAnalisar(dados, aw, ah, p, saida);
+  const achados = blobAnalisar(dados, aw, ah, p.proMode === 'pro' ? { ...p, maxBlobs: 500 } : p, saida);
   /* Debug Mask: devolve a máscara EXATA da detecção (branco = detectado).
      Desligar o Debug Mask volta ao resultado normal. */
-  if (p.debugMask === 'yes' && saida.masc) {
+  if ((p.debugMask === 'yes' || (p.proMode === 'pro' && p.proShowSpawn === 'yes')) && saida.masc) {
     const mc = fx7NewCanvas(aw, ah), mx = mc.getContext('2d');
     const im = mx.createImageData(aw, ah);
     for (let i = 0, j = 0; i < saida.masc.length; i++, j += 4) {
@@ -14434,6 +14728,20 @@ function fxBlobTrack(srcCanvas, W, H, p, runtime) {
   const comIds = blobAtribuirIds(rt._blobPrev || [], achados, rt._blobProx || 1, aw, ah, Number(p.persistence ?? 0));
   rt._blobPrev = comIds.blobs; rt._blobProx = comIds.proxId;
   const blobs = comIds.blobs;
+  /* PRO (1.38.0): overlay próprio; Blend/Opacity legados compõem igual. */
+  if (p.proMode === 'pro') {
+    if (p.proShowSource === 'no') g.clearRect(0, 0, W, H);
+    if (blobs.length) {
+      const ov = blobProOverlay(srcCanvas, W, H, p, blobs, aw, ah);
+      const blendOpP = { normal: 'source-over', multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten' }[p.blendMode || 'normal'] || 'source-over';
+      g.save();
+      g.globalCompositeOperation = blendOpP;
+      g.globalAlpha = Math.min(1, Math.max(0, Number(p.opacity ?? 100) / 100));
+      g.drawImage(ov, 0, 0);
+      g.restore();
+    }
+    return cv;
+  }
   if (!blobs.length) return cv;
   /* Tudo do overlay nasce num canvas transparente e só no fim é composto
      sobre a imagem com Blend + Opacity — preview e exportação idênticos. */
@@ -31546,6 +31854,7 @@ function blobMigrarLegado(params, salvo) {
   if (!('keyThreshold' in salvo)) params.keyThreshold = 1;          // máscara por cor neutra (detecção idêntica à antiga)
   if (!('persistence' in salvo)) params.persistence = 0;            // sem fantasmas em projeto antigo
   if (!('boxFillOpacity' in salvo)) params.boxFillOpacity = 0;      // sem preenchimento novo em projeto antigo
+  if (!('proMode' in salvo)) params.proMode = 'legacy';             // 1.38.0: projeto antigo mantém o visual pré-PRO
 }
 function glowAplicaVis(raiz, params) {
   if (!raiz || !raiz.querySelectorAll) return;

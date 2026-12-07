@@ -91,3 +91,62 @@ Sensitivity); IDs estáveis com movimento, desaparecimento sem
 fantasma e ID novo para blob novo. Sem GPU/navegador neste ambiente,
 o desenho final não foi renderizado aqui — a prova da detecção é
 numérica e a do painel/desenho é estrutural.
+
+## BlobTracker PRO (1.38.0) — segunda referência (screenshots)
+
+Os dois screenshots novos mostram um painel "BlobTracker PRO" com
+seções Transform/Color/Shape/Distortion/Blend/Lines/Data/Spawn/
+General e Presets, sobre uma foto de flores azuis com dezenas de
+caixas amarelas, rótulos numéricos e linhas tracejadas curvas.
+Implementação **aditiva**: o conjunto PRO entra como `Mode = PRO`
+(padrão em nós novos); o painel legado continua intacto e projetos
+antigos migram para `Mode = Legacy` (`blobMigrarLegado`), mantendo a
+aparência salva.
+
+### Pipeline PRO
+
+1. **Sinal de spawn** (`blobProSinal`, puro): luminância condicionada
+   por Gamma/Contrast/Invert; respostas de brilho (acima do Bright
+   Level), de escuridão (abaixo do Dark Level) e de borda (gradiente ×
+   Edge Strength). `Spawn From` combina: Bright + Edges usa o máximo
+   das duas — textura de baixo brilho aparece pelas bordas.
+2. **Máscara**: `sinal ≥ 0.55 − 0.45 × Spawn Sensitivity` (piso 0.10:
+   sensibilidade alta não colapsa; a máscara é monotônica nela).
+   `Show Spawn` devolve exatamente essa máscara.
+3. **Regiões**: componentes conexos + Merge + subdivisão + tamanhos
+   do pipeline legado (Max Blobs interno sobe para 500 no PRO).
+4. **Pós-filtro** (`blobProFiltrar`): Block Size divide caixas grandes
+   em células; Point Density limita o total (maiores primeiro).
+5. **IDs estáveis** do legado; `novo` marca quem não casou com o
+   quadro anterior: **Two Tone** = novo em Acquire Color, casado em
+   Lock Color (Acquire/Lock Only forçam uma cor só).
+6. **Caixas**: Box Shape (Square força quadrado), Box Scale em volta
+   do centróide, Box Stroke; Zoomed Box sorteia por hash do ID quais
+   caixas (≥24 px) mostram recorte ampliado × Zoom Amount da fonte.
+7. **Linhas** (`blobProLigacoes`): Grid/Nearest ligam vizinhos dentro
+   de Link Reach × distância mediana ao vizinho, com teto Links Per
+   Point; Chain segue os IDs. Curved = quadrática com desvio
+   perpendicular; Dashed/Dotted/Solid como no legado.
+8. **Dados** (`blobProDado`): dígitos + medidor derivados de hash do
+   ID (estáveis), exibidos quando `hash < Data Chance`, na Tag Color.
+9. **Transform**: Position/Size em % do quadro deslocam/escalam o
+   overlay inteiro; Show Source off limpa a base (transparência);
+   Blend/Opacity legados compõem — preview e exportação idênticos.
+10. **Signal Jitter**: deslocamento determinístico por ID aplicado a
+    caixa+linha+rótulo juntos; 0 = neutro.
+11. **Presets**: salvar/aplicar/apagar por nome (TXT + 3 botões),
+    gravados no localStorage (`blobpro:presets:v1`), só com as chaves
+    PRO (`BLOB_PRO_KEYS`) — mesmo padrão dos theme presets.
+
+### Incertezas da referência (não inventadas)
+
+- "Zoomed Box 92": o valor é legível, a semântica não. Aqui: % de
+  caixas elegíveis (hash do ID) exibidas com zoom; caixas pequenas
+  demais (<24 px) nunca ampliam — por isso poucos zooms visíveis.
+- Position X 1191 / Y −718 e Size 893×1595 são coordenadas do app da
+  referência; aqui Position/Size são % do quadro (0/100 = intacto).
+- `Links Per P...`, `Edge Stren...`, `Spawn Sen...`, `Show Spaw...`
+  lidos como Links Per Point, Edge Strength, Spawn Sensitivity,
+  Show Spawn (truncados no screenshot).
+- Remix/Share (cabeçalho da referência) **não** foram implementados:
+  o editor não tem equivalente direto e botões falsos foram proibidos.
