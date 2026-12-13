@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.38.0';
+const APP_VERSION = '1.39.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -3042,6 +3042,34 @@ const NODE_TYPES = {
       NUM('gap', 'Dash gap', 0, 100, 0),
       ENUM('thinStyle', 'Thin stripes', [['line', 'Lines'], ['dots', 'Dots (pin matrix)']], 'line'),
       NUM('bend', 'Field bend', -100, 100, 0),
+    ],
+  },
+  /* SpiderVerse (1.39.0): estilo dos filmes Spider-Verse a partir da
+     imagem ligada — cores chapadas de gibi, tinta, halftone Ben-Day,
+     hachuras, aberração cromática, fatias de glitch e rabiscos com
+     franja de cor. Receita do vídeo de referência (tutorial de AE):
+     o mesmo assunto cicla por tratamentos a cada poucos quadros;
+     aqui cada ingrediente tem Amount próprio e Style Variant troca a
+     "camada" (seed). Ver docs/spiderverse.md. */
+  spiderVerse: {
+    title: 'SpiderVerse', cat: 'style', inputs: ['Image'],
+    kw: 'spiderverse spider verse comic gibi halftone ben-day glitch chroma ink doodle marvel pop',
+    params: [
+      SEC('svStyle', 'Style', 'Flat comic colours, ink outlines and the variant seed (each variant re-rolls glitch and doodles, like the next sliced layer in the reference).', true),
+      NUM('posterize', 'Color Levels', 2, 12, 5), NUM('saturation', 'Color Pop (%)', 0, 250, 140),
+      NUM('ink', 'Ink Outline (%)', 0, 100, 60), COL('inkColor', 'Ink Color', '#101018'),
+      NUM('variant', 'Style Variant', 0, 24, 0), NUM('seed', 'Seed', 0, 9999, 7),
+      SEC('svTexture', 'Halftone & Texture', 'Ben-Day dots and diagonal hatching driven by the image luminance.', true),
+      NUM('halftone', 'Halftone Dots (%)', 0, 100, 55), NUM('dotSize', 'Dot Size', 2, 24, 7),
+      NUM('hatch', 'Hatch Lines (%)', 0, 100, 45), NUM('hatchAngle', 'Hatch Angle (°)', -90, 90, 45),
+      NUM('grain', 'Grain (%)', 0, 100, 15),
+      SEC('svGlitch', 'Glitch & Chroma', 'RGB channel split and horizontal slice displacement, re-rolled per Style Variant.', true),
+      NUM('chroma', 'Chromatic Split', 0, 40, 8), NUM('glitch', 'Glitch Slices (%)', 0, 100, 35),
+      NUM('sliceHeight', 'Slice Height', 4, 80, 18),
+      SEC('svDoodles', 'Doodles', 'Seeded scribble strokes on strong edges, drawn with chromatic fringes like the hand-drawn shapes in the reference.', true),
+      NUM('doodles', 'Doodles (%)', 0, 100, 30), COL('doodleColor', 'Doodle Color', '#FFFFFF'),
+      SEC('svOutput', 'Output', 'How strongly the styled image replaces the source.', true),
+      NUM('amount', 'Effect Amount (%)', 0, 100, 100),
     ],
   },
   /* PCB (1.20.0): transforma a imagem ligada numa composição de placa de
@@ -12833,6 +12861,115 @@ function lwFormaSegmentos(larguras, dentro, op) {
   return out;
 }
 /* LW_PURO_FIM */
+/* SVW_PURO_INI */
+/* SpiderVerse (1.39.0) — núcleo puro, sem DOM: recebe RGBA e devolve
+   RGBA estilizado + grade de bordas (p/ os rabiscos). Uma passada,
+   typed arrays, sem alocação por pixel. */
+function svHash(a, b) {
+  let t = (Math.imul(a | 0, 2654435761) ^ Math.imul(b | 0, 40503)) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), 2246822519) >>> 0;
+  return ((t ^ (t >>> 13)) >>> 0) / 4294967296;
+}
+function svProcessa(data, w, h, o, saida) {
+  const out = new Uint8ClampedArray(data.length);
+  const lum = new Float32Array(w * h);
+  const niveis = Math.max(2, Math.round(Number(o.posterize ?? 5)));
+  const sat = Math.min(2.5, Math.max(0, Number(o.saturation ?? 140) / 100));
+  const tinta = Math.min(1, Math.max(0, Number(o.ink ?? 60) / 100));
+  const inkHex = /^#?([0-9a-f]{6})$/i.exec(String(o.inkColor || '#101018'));
+  const inkN = inkHex ? parseInt(inkHex[1], 16) : 0x101018;
+  const inkR = (inkN >> 16) & 255, inkG = (inkN >> 8) & 255, inkB = inkN & 255;
+  const hatchQ = Math.min(1, Math.max(0, Number(o.hatch ?? 45) / 100));
+  const hatchAng = (Number(o.hatchAngle ?? 45)) * Math.PI / 180;
+  const hatchPer = Math.max(3, Math.min(w, h) / 90);
+  const ca = Math.cos(hatchAng), sa2 = Math.sin(hatchAng);
+  const grao = Math.min(1, Math.max(0, Number(o.grain ?? 15) / 100));
+  const chromaPx = Math.round(Math.min(40, Math.max(0, Number(o.chroma ?? 8))) * (w / 1000));
+  const seed = (Math.round(Number(o.seed ?? 7)) + Math.round(Number(o.variant ?? 0)) * 131) | 0;
+  for (let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = (0.2126 * data[j] + 0.7152 * data[j + 1] + 0.0722 * data[j + 2]) / 255;
+  const passo = Math.max(1, (niveis - 1));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, j = i * 4;
+    /* aberração cromática: R vem de x-chroma, B de x+chroma */
+    const xr = Math.min(w - 1, Math.max(0, x - chromaPx)), xb = Math.min(w - 1, Math.max(0, x + chromaPx));
+    let r = data[(y * w + xr) * 4], g = data[j + 1], b = data[(y * w + xb) * 4 + 2];
+    /* Color Pop: saturação em volta da luminância */
+    const l = lum[i] * 255;
+    r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat;
+    /* cores chapadas: quantiza por canal */
+    r = Math.round(Math.min(255, Math.max(0, r)) / 255 * passo) / passo * 255;
+    g = Math.round(Math.min(255, Math.max(0, g)) / 255 * passo) / passo * 255;
+    b = Math.round(Math.min(255, Math.max(0, b)) / 255 * passo) / passo * 255;
+    /* tinta: borda forte vira contorno */
+    const gx = lum[y * w + Math.min(w - 1, x + 1)] - lum[y * w + Math.max(0, x - 1)];
+    const gy = lum[Math.min(h - 1, y + 1) * w + x] - lum[Math.max(0, y - 1) * w + x];
+    const borda = Math.hypot(gx, gy);
+    if (borda > 0.22 && tinta > 0) {
+      const f = Math.min(1, (borda - 0.22) * 3) * tinta;
+      r += (inkR - r) * f; g += (inkG - g) * f; b += (inkB - b) * f;
+    }
+    /* hachura diagonal nas sombras */
+    if (hatchQ > 0 && lum[i] < 0.45) {
+      const fase = ((x * ca + y * sa2) % hatchPer + hatchPer) % hatchPer;
+      if (fase < hatchPer * 0.42) { const f = 1 - hatchQ * (0.45 - lum[i]) * 1.4; r *= f; g *= f; b *= f; }
+    }
+    /* grão determinístico */
+    if (grao > 0) { const nz = (svHash(i, seed) - 0.5) * 2 * grao * 36; r += nz; g += nz; b += nz; }
+    out[j] = r; out[j + 1] = g; out[j + 2] = b; out[j + 3] = data[j + 3];
+
+  }
+  if (saida) {
+    const cel = 16, gw = Math.ceil(w / cel), gh = Math.ceil(h / cel);
+    const grade = new Float32Array(gw * gh);
+    for (let gy2 = 0; gy2 < gh; gy2++) for (let gx2 = 0; gx2 < gw; gx2++) {
+      let m = 0;
+      for (let y = gy2 * cel; y < Math.min(h, (gy2 + 1) * cel); y += 4) for (let x = gx2 * cel; x < Math.min(w, (gx2 + 1) * cel); x += 4) {
+        const i = y * w + x;
+        const e = Math.abs(lum[i] - lum[y * w + Math.min(w - 1, x + 1)]) + Math.abs(lum[i] - lum[y * w + Math.max(0, x - 1)]) + Math.abs(lum[i] - lum[Math.min(h - 1, y + 1) * w + x]);
+        if (e > m) m = e;
+      }
+      grade[gy2 * gw + gx2] = m;
+    }
+    saida.grade = grade; saida.gw = gw; saida.gh = gh; saida.cel = cel;
+  }
+  return out;
+}
+/* Fatias de glitch: determinísticas por seed+variante; 0 = nenhuma. */
+function svFatias(h, o) {
+  const qtd = Math.min(1, Math.max(0, Number(o.glitch ?? 35) / 100));
+  if (qtd <= 0) return [];
+  const seed = (Math.round(Number(o.seed ?? 7)) + Math.round(Number(o.variant ?? 0)) * 131) | 0;
+  const alt = Math.max(4, Number(o.sliceHeight ?? 18));
+  const fatias = [];
+  for (let y = 0, idx = 0; y < h; y += alt, idx++) {
+    if (svHash(idx, seed ^ 0x51ab) < qtd * 0.55) {
+      fatias.push({ y, hh: Math.min(alt, h - y), dx: Math.round((svHash(idx, seed ^ 0x77cd) - 0.5) * 2 * 42 * qtd) });
+    }
+  }
+  return fatias;
+}
+/* Rabiscos: zigue-zagues curtos nas células de borda forte; sorteio
+   estável por seed+variante. Devolve [{x,y,ang,tam}] em px da fonte. */
+function svRabiscos(w, h, grade, gw, gh, cel, o) {
+  const qtd = Math.min(1, Math.max(0, Number(o.doodles ?? 30) / 100));
+  if (qtd <= 0 || !grade) return [];
+  const seed = (Math.round(Number(o.seed ?? 7)) + Math.round(Number(o.variant ?? 0)) * 131) | 0;
+  const esc = Math.min(w, h) / 1000;
+  const lista = [];
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const gi = gy * gw + gx;
+    if (grade[gi] < 0.16) continue;
+    if (svHash(gi, seed ^ 0x33e7) >= qtd * 0.8) continue;
+    lista.push({
+      x: (gx + 0.5) * cel, y: (gy + 0.5) * cel,
+      ang: svHash(gi, seed ^ 0x19a3) * Math.PI * 2,
+      tam: (14 + svHash(gi, seed ^ 0x51f1) * 26) * Math.max(0.6, esc),
+    });
+    if (lista.length >= 420) return lista;
+  }
+  return lista;
+}
+/* SVW_PURO_FIM */
 function lwRand(seed) {
   let t = seed >>> 0;
   return () => {
@@ -12943,6 +13080,81 @@ function lwRender(src, W, H, p, maskCv, bgCv) {
   return out;
 }
 
+/* Render SpiderVerse: processa 1x (CPU), halftone em Path2D agrupado
+   por cor, glitch por drawImage em tiras, rabiscos com franja RGB. */
+function svRender(src, W, H, p) {
+  const base = fx7NewCanvas(W, H), bg2 = base.getContext('2d', { willReadFrequently: true });
+  bg2.drawImage(src, 0, 0, W, H);
+  const dados = bg2.getImageData(0, 0, W, H);
+  const saida = {};
+  const proc = svProcessa(dados.data, W, H, p, (Number(p.doodles) || 0) > 0 ? saida : null);
+  const cvP = fx7NewCanvas(W, H), gp = cvP.getContext('2d');
+  const imgP = gp.createImageData(W, H);
+  imgP.data.set(proc);
+  gp.putImageData(imgP, 0, 0);
+  /* halftone Ben-Day: pontos com a cor da célula, raio pela escuridão */
+  const hq = Math.min(1, Math.max(0, Number(p.halftone ?? 55) / 100));
+  if (hq > 0) {
+    const cel = Math.max(3, (Number(p.dotSize) || 7) * (Math.min(W, H) / 500));
+    const porCor = new Map();
+    for (let cy = cel / 2; cy < H; cy += cel) for (let cx = cel / 2; cx < W; cx += cel) {
+      const i = ((cy | 0) * W + (cx | 0)) * 4;
+      const l = (0.2126 * proc[i] + 0.7152 * proc[i + 1] + 0.0722 * proc[i + 2]) / 255;
+      const r = (1 - l) * cel * 0.62 * hq;
+      if (r < 0.5) continue;
+      const cor = 'rgb(' + proc[i] + ',' + proc[i + 1] + ',' + proc[i + 2] + ')';
+      let path = porCor.get(cor);
+      if (!path) { path = new Path2D(); porCor.set(cor, path); }
+      path.moveTo(cx + r, cy);
+      path.arc(cx, cy, r, 0, 6.2832);
+    }
+    gp.save();
+    gp.globalAlpha = 0.85;
+    for (const [cor, path] of porCor) { gp.fillStyle = cor; gp.fill(path); }
+    gp.restore();
+  }
+  /* glitch: desloca tiras horizontais do próprio canvas processado */
+  const fatias = svFatias(H, { ...p, sliceHeight: Math.max(4, (Number(p.sliceHeight) || 18) * (H / 1000)) });
+  if (fatias.length) {
+    const escX = W / 1000;
+    for (const f of fatias) {
+      if (!f.dx) continue;
+      gp.drawImage(cvP, 0, f.y, W, f.hh, f.dx * escX, f.y, W, f.hh);
+    }
+  }
+  /* rabiscos com franja cromática (3 passadas deslocadas) */
+  const rabs = svRabiscos(W, H, saida.grade, saida.gw || 0, saida.gh || 0, saida.cel || 16, p);
+  if (rabs.length) {
+    const fringe = Math.max(1, (Number(p.chroma) || 0) * (W / 1000) * 0.6);
+    gp.save();
+    gp.lineWidth = Math.max(1, Math.min(W, H) / 500);
+    gp.lineCap = 'round';
+    const desenha = (dx, cor, alfa) => {
+      gp.strokeStyle = cor; gp.globalAlpha = alfa;
+      gp.beginPath();
+      for (const rb of rabs) {
+        const ux = Math.cos(rb.ang), uy = Math.sin(rb.ang), vx = -uy, vy = ux;
+        const x0 = rb.x + dx, y0 = rb.y;
+        gp.moveTo(x0 - ux * rb.tam, y0 - uy * rb.tam);
+        for (let sIdx = 1; sIdx <= 4; sIdx++) {
+          const t = sIdx / 4, off = (sIdx % 2 ? 1 : -1) * rb.tam * 0.22;
+          gp.lineTo(x0 + ux * rb.tam * (t * 2 - 1) + vx * off, y0 + uy * rb.tam * (t * 2 - 1) + vy * off);
+        }
+      }
+      gp.stroke();
+    };
+    desenha(-fringe, '#FF2E88', 0.55);
+    desenha(fringe, '#00E5FF', 0.55);
+    desenha(0, p.doodleColor || '#FFFFFF', 0.95);
+    gp.restore();
+  }
+  /* Amount: mistura sobre a fonte */
+  const out = fx7NewCanvas(W, H), go = out.getContext('2d');
+  go.drawImage(src, 0, 0, W, H);
+  go.globalAlpha = Math.min(1, Math.max(0, Number(p.amount ?? 100) / 100));
+  go.drawImage(cvP, 0, 0);
+  return out;
+}
 function fx7SrcCanvas(a) {
   const c = document.createElement('canvas');
   c.width = a.w; c.height = a.h;
@@ -28404,6 +28616,7 @@ const RUN = {
     if (!a) return null;
     return fx7Canvas(a, (s, W2, H2) => lwRender(s, W2, H2, p, m ? fx7SrcCanvas(m) : null, bgCv));
   },
+  spiderVerse: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => svRender(s, W, H, n.params)) : null),
   pcbEffect: (n, [a, m]) => {
     if (!a) return null;
     return cpuRes(pcbRender(n, readResult(a), m ? readResult(m) : null));
