@@ -45,6 +45,9 @@ a.box.children[0].click();b.box.children[0].click();assert.equal(frames.length,1
 assert(!slice('/* SECTION_UI_START */','/* SECTION_UI_END */').replace(/\/\/[^\n]*/g,'').match(/localStorage[.(]|commit\(|requestRender\(|markDirty\(/),'UI only, no persistence/render/undo side effects');
 assert(!/createElement\('details'\)|E\('summary'/.test(html),'no competing bespoke parameter accordions');
 assert.match(html,/\.ctl-sec\.is-folded>\.ctl-sec-b\{display:none\}/,'nested folding remains independent');
+assert.match(html,/\.ctl-sec\{min-width:0;max-width:100%/,'section can shrink inside the node');
+assert.match(html,/\.ctl-sec-b\{display:flex;flex-direction:column;min-width:0;max-width:100%/,'restore original vertical control layout, no intrinsic grid expansion');
+assert.match(html,/\.ctl-sec-b>\*\{min-width:0;max-width:100%\}/,'long text cannot expand whole controls');
 assert.match(html,/@media\(pointer:coarse\)\{\.ctl-sec-h\{min-height:44px\}/);
 assert.match(html,/if \(grpRO && n\.el\) grpRO\.unobserve\(n\.el\)/,'removed/replaced nodes detached from size observer');
 console.log(`All ${grouped+flat} nodes audited: ${grouped} grouped / ${flat} intentionally flat (<=3 fields); shared section interaction and exact registry contracts PASS`);

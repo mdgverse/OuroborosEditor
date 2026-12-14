@@ -162,7 +162,7 @@ console.log('Displacement v6 · mapas, vetor, borda e ruído');
   ok(/body\.mobile \.node\{width:216px\}/.test(html), 'no APK a largura é a mesma');
   ok(!/\.ctl-sec-b \.prow/.test(html), 'sem CSS duplicado só para as seções');
   ok(/\.node\.in-sheet \.plbl\{width:auto/.test(html), 'na folha do APK o rótulo também é automático');
-  ok(/\.ctl-sec-b\{display:grid;gap:4px/.test(html), 'as seções mantêm o espaçamento próprio');
+  ok(/\.ctl-sec-b\{display:flex;flex-direction:column;min-width:0;max-width:100%;gap:4px/.test(html), 'as seções mantêm o espaçamento próprio');
   const util = 216 - 16 - 2;   // nó 216px - padding (8+8) - bordas
   ok(util === 198, 'o controle tem 198px de largura (o select inteiro cabe)', util);
 }
