@@ -17,7 +17,7 @@
 <script>try{var __t=localStorage.getItem("everything-editor:theme");if(__t)document.documentElement.setAttribute("data-theme",__t);if(__t==="custom"){var __c=JSON.parse(localStorage.getItem("everything-editor:theme-custom")||"null");if(__c)for(var __k in __c)document.documentElement.style.setProperty(__k,__c[__k])}}catch(e){}</script>
 <style>/* ---- themes: colour variables (the default is Dark) ---- */
 :root{--bg:#1b1b1b;--bar:#232323;--view:#242424;--grid:#3c3c3c;--node:#3d3d3d;--dock:#161616;--edge:#111;--outline:#878787;--line:#3a3a3a;--line2:#3d3d3d;--line3:#555;--panel:#262626;--panel2:#2b2b2b;--panel3:#1f1f1f;--btn:#2a2a2a;--btn2:#4a4a4a;--hover:#3a3a3a;--field:#171717;--field2:#1d1d1d;--field3:#1e1e1e;--card:#202025;--item:#333;--text:#d9d9d9;--text-strong:#eee;--text-muted:#9a9a9a;--text-dim:#959595;--text-accent:#9fb6d9;--accent:#4772b3;--accent-hover:#4670b0;--on-accent:#fff;--sel:#ff8c00;--brand:#ff9c3a;--brand2:#e07b1f;--link:#c7c729;--zip:#f5c542;--ss-bg:rgba(14,14,16,.97);color-scheme:dark}html[data-theme="light"]{--bg:#eeeeee;--bar:#e2e2e2;--view:#f7f7f7;--grid:#d4d4d4;--node:#ffffff;--dock:#dcdcdc;--edge:#b5b5b5;--outline:#8f8f8f;--line:#c9c9c9;--line2:#bdbdbd;--line3:#a8a8a8;--panel:#f0f0f0;--panel2:#f5f5f5;--panel3:#ffffff;--btn:#e4e4e4;--btn2:#d6d6d6;--hover:#d5d5d5;--field:#ffffff;--field2:#ffffff;--field3:#f4f4f4;--card:#ffffff;--item:#fafafa;--text:#222222;--text-strong:#000000;--text-muted:#666666;--text-dim:#6b6b6b;--text-accent:#1f4f9c;--accent:#2f6fd6;--accent-hover:#2a64c4;--on-accent:#ffffff;--sel:#e0701a;--brand:#c4561a;--brand2:#d9661a;--link:#003366;--zip:#b45309;--ss-bg:rgba(240,240,242,.97);color-scheme:light}html[data-theme="night"]{--bg:#0b1220;--bar:#0f1a2e;--view:#0d1728;--grid:#22324f;--node:#1b2a46;--dock:#0a1222;--edge:#050a14;--outline:#737373;--line:#22324f;--line2:#2e4268;--line3:#3a5282;--panel:#111d33;--panel2:#15233d;--panel3:#0b1526;--btn:#1b2b48;--btn2:#243755;--hover:#2a3f63;--field:#0a1424;--field2:#0a1424;--field3:#0d1830;--card:#13203a;--item:#1a2944;--text:#cbd9f0;--text-strong:#eef4ff;--text-muted:#8ea3c4;--text-dim:#8397bb;--text-accent:#9cc3ff;--accent:#2563eb;--accent-hover:#1d4ed8;--on-accent:#ffffff;--sel:#38bdf8;--brand:#7dd3fc;--brand2:#38bdf8;--link:#e6d55a;--zip:#ffd000;--ss-bg:rgba(8,14,26,.97);color-scheme:dark}html[data-theme="contrast"]{--bg:#000000;--bar:#000000;--view:#000000;--grid:#2a2a2a;--node:#111111;--dock:#000000;--edge:#ffffff;--line:#7a7a7a;--line2:#9a9a9a;--line3:#bdbdbd;--panel:#0a0a0a;--panel2:#0f0f0f;--panel3:#000000;--btn:#1a1a1a;--btn2:#2a2a2a;--hover:#333333;--field:#000000;--field2:#000000;--field3:#000000;--card:#0a0a0a;--item:#141414;--text:#ffffff;--text-strong:#ffffff;--text-muted:#cfcfcf;--text-dim:#bdbdbd;--text-accent:#ffe066;--accent:#ffb000;--accent-hover:#ffc233;--on-accent:#000000;--sel:#ffff00;--brand:#ffd000;--brand2:#ffb000;--link:#00ffff;--zip:#ffd000;--ss-bg:rgba(0,0,0,.98);color-scheme:dark}html[data-theme="purple"]{--bg:#17121f;--bar:#1e1729;--view:#1a1424;--grid:#35294a;--node:#2c2140;--dock:#120d19;--edge:#0c0812;--outline:#707070;--line:#3a2d52;--line2:#4a3a66;--line3:#5c4a7d;--panel:#21192f;--panel2:#271e38;--panel3:#181224;--btn:#2e2440;--btn2:#3a2d52;--hover:#3f3157;--field:#130e1c;--field2:#130e1c;--field3:#161025;--card:#221a33;--item:#2a2040;--text:#e3d9f2;--text-strong:#f7f2ff;--text-muted:#a897c2;--text-dim:#9d8cba;--text-accent:#d8b4fe;--accent:#7c3aed;--accent-hover:#6229c4;--on-accent:#ffffff;--sel:#f472b6;--brand:#e879f9;--brand2:#d946ef;--link:#fde047;--zip:#f5c542;--ss-bg:rgba(16,10,26,.97);color-scheme:dark}/* 2.9.85: Custom theme dialog */
-.tcdlg{max-height:86vh;overflow:auto}.tc-base{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.tc-base label{flex:1;font-size:12px}.tc-row{display:flex;align-items:center;gap:8px;margin:6px 0}.tc-row label{flex:1;font-size:12px}.tc-swatch{width:38px;height:30px;flex:none;padding:0;border:1px solid var(--line2,#888);border-radius:6px;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}.tc-hex{width:78px;text-transform:uppercase;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:4px 6px;color:var(--text);font:inherit}.tc-presets{margin-top:12px;border-top:1px solid var(--line,#444);padding-top:10px}.tc-presets h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--text-muted)}.tc-prow{display:flex;gap:6px;align-items:center}.tc-prow input{flex:1;min-width:0;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:5px 7px;color:var(--text);font:inherit}.tc-plist{margin-top:8px;display:flex;flex-direction:column;gap:6px}.tc-pitem{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:5px 7px;cursor:pointer}.tc-pdots{display:flex;gap:2px;flex:none}.tc-pdots i{display:block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.4)}.tc-pname{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-pdel{flex:none;width:24px;height:24px;padding:0;border:1px solid var(--line2,#888);background:var(--btn,#2a2a2a);color:var(--text);border-radius:5px;cursor:pointer}.tc-pvazio{font-size:11px;color:var(--text-dim)}.tcpick-back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9600;padding:16px;box-sizing:border-box}.tcpick{background:var(--panel2);color:var(--text-strong);border:1px solid var(--line2);border-radius:8px;width:min(300px,100%);box-sizing:border-box;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:92vh;overflow:auto}.tcpick h3{margin:0 0 10px;font-size:14px;font-weight:600}.tcp-sv{position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;border:1px solid var(--line2,#888);cursor:crosshair;touch-action:none}.tcp-dot{position:absolute;width:16px;height:16px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,.75);transform:translate(-50%,-50%);pointer-events:none}.tcp-hue{position:relative;height:16px;margin-top:10px;border-radius:8px;border:1px solid var(--line2,#888);cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.tcp-hue .tcp-dot{top:50%}.tcp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}.tcp-sw{height:22px;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.4);cursor:pointer}.tcp-prow2{display:flex;align-items:center;gap:8px;margin-top:10px}.tcp-prev{width:34px;height:34px;flex:none;border-radius:6px;border:1px solid var(--line2,#888)}.tcpick .xrow{display:flex;gap:6px;margin-top:12px}.tcpick .xrow button{flex:1}*{box-sizing:border-box}html, body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:12px/1.3 "Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}button, select, input{font:inherit;color:inherit}.vandal-tabs button:focus:not(:focus-visible){outline:none}@media(pointer:coarse){.vandal-box>div{transform:scale(1.5)}}/* ---------- Layout ---------- */
+.tcdlg{max-height:86vh;overflow:auto}.tc-base{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.tc-base label{flex:1;font-size:12px}.tc-row{display:flex;align-items:center;gap:8px;margin:6px 0}.tc-row label{flex:1;font-size:12px}.tc-swatch{width:38px;height:30px;flex:none;padding:0;border:1px solid var(--line2,#888);border-radius:6px;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}.tc-hex{width:78px;text-transform:uppercase;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:4px 6px;color:var(--text);font:inherit}.tc-presets{margin-top:12px;border-top:1px solid var(--line,#444);padding-top:10px}.tc-presets h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--text-muted)}.tc-prow{display:flex;gap:6px;align-items:center}.tc-prow input{flex:1;min-width:0;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:5px 7px;color:var(--text);font:inherit}.tc-plist{margin-top:8px;display:flex;flex-direction:column;gap:6px}.tc-pitem{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line2,#888);border-radius:6px;padding:5px 7px;cursor:pointer}.tc-pdots{display:flex;gap:2px;flex:none}.tc-pdots i{display:block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.4)}.tc-pname{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-pdel{flex:none;width:24px;height:24px;padding:0;border:1px solid var(--line2,#888);background:var(--btn,#2a2a2a);color:var(--text);border-radius:5px;cursor:pointer}.tc-pvazio{font-size:11px;color:var(--text-dim)}.tcpick-back{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9600;padding:16px;box-sizing:border-box}.tcpick{background:var(--panel2);color:var(--text-strong);border:1px solid var(--line2);border-radius:8px;width:min(300px,100%);box-sizing:border-box;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);max-height:92vh;overflow:auto}.tcpick h3{margin:0 0 10px;font-size:14px;font-weight:600}.tcp-sv{position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;border:1px solid var(--line2,#888);cursor:crosshair;touch-action:none}.tcp-dot{position:absolute;width:16px;height:16px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px rgba(0,0,0,.75);transform:translate(-50%,-50%);pointer-events:none}.tcp-hue{position:relative;height:16px;margin-top:10px;border-radius:8px;border:1px solid var(--line2,#888);cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}.tcp-hue .tcp-dot{top:50%}.tcp-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}.tcp-sw{height:22px;padding:0;border-radius:4px;border:1px solid rgba(0,0,0,.4);cursor:pointer}.tcp-prow2{display:flex;align-items:center;gap:8px;margin-top:10px}.tcp-prev{width:34px;height:34px;flex:none;border-radius:6px;border:1px solid var(--line2,#888)}.tcpick .xrow{display:flex;gap:6px;margin-top:12px}.tcpick .xrow button{flex:1}*{box-sizing:border-box}html, body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:12px/1.3 "Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}button, select, input{font:inherit;color:inherit}@media(pointer:coarse){.vandal-box>div{transform:scale(1.5)}}/* ---------- Layout ---------- */
 .app{display:grid;grid-template-rows:34px auto 1fr;height:100vh}.topbar{display:flex;align-items:center;gap:2px;background:var(--bar);border-bottom:1px solid var(--outline);padding:0 6px;min-width:0}.brand{font-weight:700;color:var(--brand);margin-right:10px;letter-spacing:.3px;white-space:nowrap}.tbtn{background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 9px;cursor:pointer;color:var(--text);white-space:nowrap}.tbtn:hover{background:var(--hover)}.tbtn:active{background:var(--panel2)}.tbtn.accent{background:var(--accent);color:var(--on-accent)}.tbtn.accent:hover{background:var(--accent-hover)}.sep{width:1px;height:18px;background:var(--line);margin:0 6px}.spacer{flex:1}#status{color:var(--text-muted);font-size:11px;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}#status.err{color:#ff7a7a}.main{display:grid;grid-template-columns:minmax(0,1fr) 6px var(--pv-w,36vw);min-height:0}.splitter{cursor:col-resize;background:var(--dock);position:relative;touch-action:none}.splitter::after{content:'';position:absolute;left:2px;top:50%;width:2px;height:40px;transform:translateY(-50%);background:var(--line);border-radius:2px}.splitter:hover, .splitter.drag{background:#2c3e5a}.splitter:hover::after, .splitter.drag::after{background:#6f8fc4}/* ---------- Node editor ---------- */
 .node-view{position:relative;overflow:hidden;background-color:var(--view);
   background-image:radial-gradient(circle,var(--grid) 1.1px,transparent 1.5px);background-size:40px 40px;background-position:0 0}.node-view.panning{cursor:grabbing}#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}#links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#zipLayer{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}.brand{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:8px}.brand:hover, .brand[aria-expanded="true"]{background:rgba(255,255,255,.07)}.brand:focus-visible{outline:2px solid var(--link);outline-offset:2px}.brand-caret{font-size:11px;opacity:.7;transition:transform .16s ease}/* marca: ícone oficial Ouroboros sobre fundo preto */
@@ -71,7 +71,7 @@
 .ab-warn{color:#e0b070;font-size:12px;margin:6px 0}
 .ab-pv{width:100%;border-radius:8px;background:repeating-conic-gradient(#2c2c2c 0 25%, #202020 0 50%) 0 0/16px 16px}
 .ab-note{font-size:11px;color:var(--text-muted)}.ptab{display:flex;align-items:center;gap:7px;flex:none;max-width:230px;padding:5px 6px 5px 11px;border:1px solid var(--outline);border-bottom:none;border-radius:8px 8px 0 0;background:transparent;color:var(--text);font:inherit;font-size:12px;cursor:pointer;opacity:.72}.ptab:hover{opacity:1}.ptab.on{background:var(--panel);opacity:1;font-weight:600;box-shadow:inset 0 2px 0 var(--acc,#4da3ff)}.ptab-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptab-x{flex:none;width:20px;height:20px;border:none;border-radius:50%;background:transparent;color:inherit;font-size:13px;line-height:20px;text-align:center;cursor:pointer;padding:0}.ptab-x:hover{background:rgba(127,127,127,.28)}.timeline{position:relative;display:flex;flex-direction:column;height:var(--tl-h,208px);background:var(--panel3);border-top:1px solid var(--outline);min-height:0;min-width:0;overflow:hidden}.timeline.folded{height:auto}.timeline.hidden{display:none}.tlShow{flex:none;width:100%;height:24px;border:0;border-top:1px solid var(--outline);background:var(--bar);color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer;padding:0}.tlShow:hover{background:#2c3e5a}.tlShow[hidden]{display:none}body.mobile .tlShow{height:32px;font-size:13px}.timeline.folded .tlBody, .timeline.folded .tlHint{display:none}.tlResize{height:6px;flex:none;cursor:row-resize;background:var(--dock);position:relative;touch-action:none}.tlResize::after{content:'';position:absolute;left:50%;top:2px;width:46px;height:2px;transform:translateX(-50%);background:var(--line);border-radius:2px}.tlResize:hover, .tlResize.drag{background:#2c3e5a}.tlBar{display:flex;align-items:center;gap:3px;height:30px;padding:0 6px;background:var(--bar);border-bottom:1px solid var(--outline);flex:none;min-width:0;overflow:hidden}.tlBrand{font-weight:700;color:var(--brand);margin:0 6px 0 2px;white-space:nowrap;font-size:11.5px}.tlFld{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text-muted);white-space:nowrap}.tlFld input{width:50px;height:20px;background:var(--field);border:1px solid var(--line);border-radius:3px;color:var(--text-strong);padding:0 3px;font-size:11px}.tlFld select{height:20px;background:var(--field);border:1px solid var(--line);border-radius:3px;color:var(--text-strong);font-size:11px;padding:0 2px}.tlChk{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text-muted);white-space:nowrap}.tlInfo{flex:1 1 40px;min-width:0;text-align:right;padding-right:6px;font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tbtn.on{background:var(--sel);color:#000;border-color:var(--sel)}.tlBody{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden}.tlBody canvas{position:absolute;left:0;top:0;display:block;touch-action:none}.tlEmpty{position:absolute;left:0;right:0;top:32px;text-align:center;color:var(--text-dim);font-size:12px;pointer-events:none}.tlEmpty[hidden]{display:none}.tlHint{flex:none;min-width:0;font-size:10.5px;color:var(--text-dim);padding:2px 8px 3px;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlMenu{position:fixed;z-index:9500;min-width:160px;max-width:320px;background:var(--card);border:1px solid var(--line3);border-radius:5px;padding:3px;box-shadow:0 8px 24px rgba(0,0,0,.55)}.tlMenu[hidden]{display:none}.tlitem{padding:4px 8px;font-size:11.5px;color:var(--text);cursor:pointer;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tlitem:hover{background:var(--accent);color:var(--on-accent)}.tlitem.off{opacity:.45;cursor:default}.tlsep{height:1px;background:var(--line);margin:3px 2px}/* key button (◆) next to the sliders and transform rows */
-.keybtn{flex:none;width:16px;height:17px;line-height:15px;padding:0;font-size:10px;text-align:center;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--sel);opacity:.3;cursor:pointer}.keybtn:hover{opacity:.85;background:var(--hover)}.keybtn.some{opacity:.75;border-color:var(--sel)}.keybtn.at{opacity:1;background:var(--sel);color:#000;border-color:var(--sel)}.ctrlrow{display:flex;align-items:center;gap:2px}.dsdock{display:flex;flex-wrap:wrap;gap:5px;margin:6px 2px 2px}.dsdock>.prow, .dsdock>.ctrlrow{flex:1 1 80px;min-width:76px}.dsdock .prow{flex-direction:column;align-items:stretch;gap:2px;min-height:0}.dsdock .plbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9.5px}.dsdock .psel{width:100%}.dsdock .ctrl .txt{font-size:9.5px}.dssec{flex:1 0 100%;font-size:9px;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-top:3px}.dshead{display:flex;gap:5px;flex:1 0 100%;align-items:flex-start}.dshead>.prow{flex:1 1 auto;min-width:0}.hm-resize{position:absolute;right:1px;bottom:1px;width:26px;height:26px;cursor:nwse-resize;touch-action:none;z-index:3;display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.65);user-select:none;-webkit-user-select:none}.hm-resize:hover{color:#fff}.node.in-sheet .hm-resize{display:none}.ctrlrow .ctrl{flex:1;min-width:0}/* Animation section inside the nodes */
+.keybtn{flex:none;width:16px;height:17px;line-height:15px;padding:0;font-size:10px;text-align:center;background:transparent;border:1px solid transparent;border-radius:3px;color:var(--sel);opacity:.3;cursor:pointer}.keybtn:hover{opacity:.85;background:var(--hover)}.keybtn.some{opacity:.75;border-color:var(--sel)}.keybtn.at{opacity:1;background:var(--sel);color:#000;border-color:var(--sel)}.ctrlrow{display:flex;align-items:center;gap:2px}.dsdock{display:flex;flex-wrap:wrap;gap:5px;margin:6px 2px 2px}.dsdock>.prow, .dsdock>.ctrlrow{flex:1 1 80px;min-width:76px}.dsdock .prow{flex-direction:column;align-items:stretch;gap:2px;min-height:0}.dsdock .plbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9.5px}.dsdock .psel{width:100%}.dsdock .ctrl .txt{font-size:9.5px}.dsdock>.ctl-sec{flex:1 0 100%}.dshead{display:flex;gap:5px;flex:1 0 100%;align-items:flex-start}.dshead>.prow{flex:1 1 auto;min-width:0}.hm-resize{position:absolute;right:1px;bottom:1px;width:26px;height:26px;cursor:nwse-resize;touch-action:none;z-index:3;display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(255,255,255,.8);text-shadow:0 1px 2px rgba(0,0,0,.65);user-select:none;-webkit-user-select:none}.hm-resize:hover{color:#fff}.node.in-sheet .hm-resize{display:none}.ctrlrow .ctrl{flex:1;min-width:0}/* Animation section inside the nodes */
 .animbox{margin-top:2px;border-top:1px solid var(--line);padding-top:3px}.animhead{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--text-muted);font-size:11px;padding:1px 1px;border-radius:3px}.animhead:hover{color:var(--text-strong);background:var(--hover)}.animtri{font-size:9px;color:var(--brand)}.animttl{flex:1}.animdot{font-size:9px;opacity:.22}.animdot.keyed{opacity:.75}.animdot.on{opacity:1;color:var(--sel)}.animb{display:none;flex-direction:column;gap:3px;margin-top:3px}.animbox.open .animb{display:flex}.animgrp{display:flex;flex-direction:column;gap:2px}.animgrphead{display:flex;align-items:center;gap:4px}.animgrplab{flex:1;font-size:10px;color:var(--text-dim)}.animfields{display:flex;align-items:center;gap:3px}.anumwrap{display:flex;align-items:center;gap:2px;flex:1;min-width:0}.anaxis{font-size:9.5px;color:var(--text-dim)}.anum{position:relative;flex:1;min-width:0;height:16px;background:var(--panel2);border:1px solid var(--view);border-radius:3px;cursor:ew-resize;overflow:hidden}.anum:hover{border-color:var(--line3)}.anum.keyed{border-color:var(--sel)}.anum.atkey{background:var(--sel)}.anum.atkey .anumedit{color:var(--edge)}.anumedit{position:absolute;inset:0;width:100%;background:transparent;border:0;outline:none;color:var(--text-strong);font:10.5px "Segoe UI",Inter,system-ui,sans-serif;text-align:center;padding:0;cursor:ew-resize}.anumedit:focus{cursor:text;background:var(--panel3)}/* diálogo: renderizar animação */
 .tldlgback{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:9600;padding:12px}.tldlg{width:min(470px,100%);background:var(--panel3);border:1px solid var(--accent);border-radius:8px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);max-height:calc(100vh - 24px);overflow:auto}.tldlgt{font-size:14px;font-weight:600;color:var(--text-strong);margin-bottom:8px}.tldlgrow{display:flex;align-items:center;gap:8px;margin:6px 0}.tldlglab{flex:0 0 118px;font-size:11.5px;color:var(--text-muted)}.tldlgin{flex:1;min-width:0;height:24px;background:var(--field);border:1px solid var(--line);border-radius:4px;color:var(--text-strong);padding:0 5px;font-size:12px}.tldlgin.num{max-width:96px;flex:0 0 96px}.tldlghint{font-size:10.5px;color:var(--text-dim)}.tldlgtarget{flex:1;min-width:0;font-size:12px;color:var(--text-strong);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tldlgsz{display:block;font-size:11px;font-weight:600;color:var(--text-muted);white-space:nowrap}#tlRenderTarget{white-space:normal;text-align:right;line-height:1.3}.tldlgnote{font-size:11px;color:var(--text-dim);margin:8px 0;line-height:1.4}.tlprogwrap{height:8px;background:var(--field);border-radius:4px;overflow:hidden;margin:6px 0}.tlprog{height:100%;width:0;background:var(--accent);transition:width .1s linear}.tldlgmsg{font-size:11.5px;color:var(--text-muted);min-height:16px}.tldlgbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}.tldlgbtn{background:var(--btn2);color:var(--text-strong);border:1px solid var(--btn);border-radius:4px;padding:6px 12px;font-size:12px;cursor:pointer}.tldlgbtn:hover{background:var(--line3)}.tldlgbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.tldlgbtn.primary:hover{background:var(--accent-hover)}.tldlgbtn:disabled{opacity:.5;cursor:default}
 
@@ -125,9 +125,11 @@
 .lyr-gname{flex:1;min-width:0;font-size:11px;font-weight:600;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
 .lyr-gfold{width:20px;padding:0}
 .ctl-sec{margin:7px 0 3px;border-top:1px solid var(--line2);padding-top:5px}
-.ctl-sec-h{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text-strong);font:600 10.5px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;opacity:.82;cursor:pointer;padding:2px 0;touch-action:manipulation}
+.ctl-sec-h{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text-strong);font:600 10.5px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;opacity:.82;cursor:pointer;padding:6px 3px;min-height:32px;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere}
 .ctl-sec-h:hover{opacity:1}
-.ctl-sec.fold .ctl-sec-b{display:none}
+.ctl-sec-h:focus-visible{outline:2px solid var(--text-strong);outline-offset:1px}
+@media(pointer:coarse){.ctl-sec-h{min-height:44px}}
+.ctl-sec.is-folded>.ctl-sec-b{display:none}
 .ctl-sec-b{display:grid;gap:4px;padding-top:3px}
 .crt-param{display:flex;gap:5px;align-items:flex-start}
 .crt-param>.crt-ctl{flex:1;min-width:0}
@@ -620,7 +622,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.40.0';
+const APP_VERSION = '1.41.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -4865,6 +4867,238 @@ const NODE_TYPES = {
     title: 'Output', cat: 'output', inputs: ['Image'], params: [],
   },
 };
+
+/* NODE_GROUPS_START */
+// UI-only audit: no registry/default/range/serialization mutation. Empty layouts are intentionally flat (<=3 controls).
+const NODE_CONTROL_LAYOUT = {
+  image: [],
+  fill: [["Fill and Gradient", "modo cor gCorA gCorB gTipo"], ["Gradient Transform", "gX1 gY1 gX2 gY2 gAng"], ["Canvas", "fw fh cRad"]],
+  artboard: [],
+  holo: [["Foil", "modo hue intensidade escala angulo brilho folha mescla"], ["Watermark", "decoDataUrl decoTam decoRep decoOp decoModo decoTom"]],
+  vetor: [["Shape", "forma raio editar reset"], ["Transform", "res larg alt posX posY rot"], ["Color and Outline", "cor cor2 traco fundo corFundo"]],
+  blNoiseTex: [["Noise", "dims type normalize output scale detail roughness lacunarity offset gain"], ["Distortion", "distortion"], ["Coordinates", "offX offY vecZ w"], ["Resolution", "res"]],
+  rampa: [["Ramp", "interp modo giro fac alvo editar"], ["Palette", "palStops palOrdem palGerar info"]],
+  palette: [["Palette", "nome qtd cor1 cor2 cor3 cor4 cor5 cor6 cor7 cor8 cor9 cor10 cor11 cor12"], ["Export", "expGpl"]],
+  paletteFromGradient: [["Gradient", "qtd corA corB corC meioPos interp huePath"], ["Palette and Export", "info expGpl"]],
+  paletteFromImage: [["Extraction", "qtd humor modo ordem"], ["Card and Export", "formato foto palcard info copiaLista copiaCss baixaPng expGpl"]],
+  paletteRemap: [["Remapping", "modo preserva neutros"], ["Mask and Output", "mix maskFrom info"]],
+  applyLut: [["LUT", "lutFile interp espaco info"], ["Output", "mix"]],
+  fresnel: [["Surface", "ior relevo"], ["View and Gloss", "azimute elevacao contraste"]],
+  mapeamento: [["Transform", "tipo posX posY rot escX escY espelhar"], ["Boundary", "repetir"]],
+  tangente: [["Direction", "modo escala giro saida"]],
+  mix: [["Blend", "mode factor tipo modoFator limFator limResultado"], ["Blend If", "biCanal biTLo0 biTLo1 biTHi0 biTHi1 biULo0 biULo1 biUHi0 biUHi1"]],
+  brightness: [["Tone and Color", "brightness contrast saturation exposure"]],
+  colorGrading: [["Color Grading", "temperature tint contrast saturation fade"]],
+  monochrome: [],
+  duotone: [],
+  threshold: [["Threshold", "threshold softness"], ["Colors", "low high"]],
+  invert: [],
+  grain: [["Grain", "amount size mode seed"]],
+  sharpen: [],
+  pastel: [],
+  vintagePrint: [["Print Tone", "fade warmth vignette grain"]],
+  xerox: [],
+  receipt: [],
+  gameboyCamera: [],
+  thinPaperPrint: [],
+  collage: [["Instant / Timeline", "instant"], ["Position", "posX posY escala"], ["Appearance", "strips grout fundo"], ["Output", "mix"]],
+  gamma: [],
+  hsv: [],
+  colorBalance: [],
+  rgbToBw: [],
+  levels: [],
+  sepia: [],
+  splitToning: [],
+  posterize: [],
+  bandMachine: [["Machine", "kind preset intensity"], ["Tone", "contrast gamma invert colorMode stops"], ["Bands and Pattern", "patternMode smooth minWidth pattern bandPat0 bandPat1 bandPat2 bandPat3 slices scale spacing patternWidth minSize angle angleStep"], ["Print Texture", "misreg texture ragged grain shading"], ["Ink and Paper", "c0 c1 c2 c3 c4 ink paperTransp"]],
+  nodeMachine: [["Machine", "kind preset palette intensity"], ["Detection", "srcMode threshold"], ["Circuit Geometry", "density routing width nodeGrid padStyle nodeSize nodeDen boxDen breaks"], ["Lighting", "glow shadow"], ["Color", "colorBy lineColor hotColor hotEvery rings"], ["Field and Seed", "soft seed"], ["Background", "bgMode bg"]],
+  arrayMachine: [["Machine", "kind preset intensity mode cellSize"], ["Glyphs", "glyph0 glyph1 glyph2 glyph3 glyphFile0 glyphFile1 glyphFile2 glyphFile3 glyphAsset0 glyphAsset1 glyphAsset2 glyphAsset3"], ["Placement", "minSize angle rotJitter scaleJitter seed"], ["Tone", "emptyBelow contrast gamma invert"], ["Color", "colorMode grad0 grad1 grad2 slots pal0 pal1 pal2 pal3"], ["Edges", "edgeGlyph edgeThr clump"], ["Background", "bgMode bg"], ["Shape Shifter", "ssOn ssLayout ssSteps ssSpread ssAngle ssStepScale ssRotStep ssStagger ssMorph ssFalloff"]],
+  pixelate: [],
+  mapRange: [["Mapping", "modo deMin deMax paraMin paraMax degraus fixar canal"]],
+  checkerGen: [["Pattern", "forma tamanho"], ["Colors", "cor1 cor2"], ["Canvas", "fw fh"]],
+  voronoiGen: [["Pattern", "forma escala"], ["Colors", "cor1 cor2"], ["Canvas", "fw fh"]],
+  waveGen: [["Wave", "formato perfil escala angulo fase distorcao"], ["Colors", "cor1 cor2"], ["Canvas", "fw fh"]],
+  bumpNormal: [],
+  mathOp: [],
+  vectorMath: [["Operation", "operacao"], ["Vector", "dirX dirY dirZ multiplicador"]],
+  sunBeams: [["Position", "centroX centroY"], ["Beams", "comprimento limiar intensidade"]],
+  aoProxy: [],
+  twistBend: [["Distortion", "modo centroX centroY quantidade"]],
+  patternGen: [["Source", "sourceDataUrl colorMode"], ["Tiling Transform", "offsetX offsetY scaleX lockScale scaleY"], ["Canvas", "fw fh"]],
+  lineweight: [["Lines", "lines angle baseWeight"], ["Pressure and Variation", "waveAmp pressure startWeight endWeight belly variation seed smooth"], ["Ink", "cor opacity"], ["Silhouette and Segments", "silhouette inWeight outWeight taper segPad outset dash gap thinStyle bend"]],
+  minimalDots: [["Grid / Dots", "dotSize sizeMin sizeMax invert gamma contrast"], ["Color", "background color1 color2 colorMode secondary highlight"], ["Texture", "grain"], ["Output", "opacity blend showSource"]],
+  spiderVerse: [["Style", "posterize saturation ink inkColor variant seed"], ["Halftone & Texture", "halftone dotSize hatch hatchAngle grain"], ["Glitch & Chroma", "chroma glitch sliceHeight"], ["Doodles", "doodles doodleColor"], ["Output", "amount"]],
+  pcbEffect: [["Source", "sourceMode threshold edgeDetail smoothing fidelity invert maskInfluence seed seedRandom"], ["Traces", "density traceWidth spacing pathLength branching angleStyle direction corner terminalDensity terminalSize junctionDensity junctionSize"], ["Components", "componentDensity centerChip centerX centerY centerSize symmetry clip extension"], ["Color", "palette colorMode bgColor transparentBg presetCyan presetWhite presetGreen"], ["Output", "blend opacity mix"]],
+  worldEffect: [["Source", "mode shapeMode threshold softness seed seedRandom"], ["Extrusion", "depth dirAngle taper shadowI brightI"], ["Flame Shape", "fHeight fTurb fDir fColor fPlace fWidth fDensity fSpread fVar"], ["Flame Animation", "fSpeed fOsc"], ["Flame Tone", "fDetail fEdge fIntensity fBright fContrast fCore fGlow fGrad"], ["Drips", "dLength dSize dDensity"], ["Output", "maskInfluence mix"], ["Reflection", "env cRefl cContrast cReflBlur cDistort"], ["Metallic", "cMetalI cMetal cRough cHighlight shine"], ["Surface", "cSurf cWave cNoise cDetail"], ["Color", "cBase cTint cExpo cHi"], ["Bevel", "bevelOn bevel cBevelDepth cBevelSeg cBevelProfile cBevelSmooth cBevelDir roundness"]],
+  magicGen: [["Pattern", "escala distorcao"], ["Canvas", "fw fh"]],
+  kernelFilter: [],
+  spinHalftone: [["Spin", "speed centerX centerY core count dir"], ["Halftone", "htAmt scale"], ["Color and Output", "tint tintAmt intensity blend"], ["Texture", "grain vig"]],
+  spinFocus: [["Focus", "centerX centerY core coreSoft strength samples"], ["Light and Output", "leak warmth vig haze chroma blend"]],
+  transform: [["Transform", "unit x y rotation scale"], ["Dimensions", "size"]],
+  warpPuppet: [["Warp", "modo editar intensidade grade raio suavidade"], ["Warp Data", "gradeData pinosData"]],
+  perspectiveWarp: [["View and Sockets", "pview sockets slot saida"], ["Perspective", "modo horiz vert depth zoom posX posY"], ["Local Warp", "amount radius centerX centerY"], ["Output and Data", "clip slots"]],
+  flip: [],
+  lensDistortion: [],
+  colorKey: [],
+  lumaKey: [],
+  setAlpha: [],
+  vignette: [],
+  chromaticAberration: [],
+  bloom: [],
+  halation: [["Halation", "threshold radius intensity corHalo"]],
+  glitch: [["Slices and Signal", "amount slice rgb lineJitter dropout invertBands crushBands"], ["Halftone", "halftone halftoneSize"], ["Wind", "wind windLength windDirection"], ["Tint", "tint tintColor"], ["Texture and Glow", "lines grain glow"], ["Output and Seed", "mix seed"]],
+  paperTexture: [["Paper", "preset scale roughness fiberDensity creaseDepth stainAmount agingDarken"], ["Lighting and Tint", "lightAngle contrast colorTint tintOpacity"], ["Output and Seed", "blendMode opacity seed"]],
+  oilPainter: [["Brush and Surface", "brushSize paintThickness bristleDetail canvasTexture"], ["Lighting and Color", "lightAngle specularShine pigmentVibrancy"], ["Output", "mix"]],
+  liquidGlass: [["Frame Transform", "frameType x y width height radius rotation skewX skewY"], ["Refraction", "orientation amount ribWidth phase rim bend blur aberration"], ["Tint", "tint tintColor"], ["Surface Lighting", "highlight shadow frost innerMagnify"], ["Output and Seed", "mix seed"]],
+  gradientMap: [["Palette", "mapType colorCount color1 color2 color3 color4 color5 color6 color7 color8"], ["Spatial Gradient", "gpins gpReset midpoint angle centerX centerY scale meshWarp spatialMix"], ["Tone and Output", "contrast dither preserveLuma mix"]],
+  mosaicEffect: [["Tiles", "tile gap style pattern roundness scatter rotate"], ["Surface", "depth outline colorize background"], ["Output and Seed", "mix seed"]],
+  graphite: [["Paper and Pencil", "paper pencil strength"], ["Drawing", "edge grain hatch smudge detail"], ["Source and Seed", "creativity hdr resemblance seed"]],
+  minimumEffect: [["Filter", "radius samples strength channel selection threshold"], ["Tone and Edges", "posterize edgeBoost"], ["Output and Seed", "mix seed"]],
+  overprint: [["Inks", "mode screen inkA inkB useInkC inkC useInkD inkD paper"], ["Tone", "sourceUnderprint coverage overprint contrast bias"], ["Screen and Registration", "screenSize screenAngle angleSpread registration registrationAngle randomRegistration"], ["Texture", "paperTexture grain"], ["Output and Seed", "mix seed"]],
+  echo: [["Echo", "copies offsetX offsetY decay blend"]],
+  compressionFailure: [["Boundary", "side position angle direction pushAngle"], ["Displacement", "amount replicate curvature curveFrequency curvePhase curveSkew falloff softness bandWidth pixelBlock"], ["Scatter", "blockScatter scatterSize scatterSpread scatterAxis scatterMix"], ["Color Failure", "rgbSplit rgbAngle colorBleed failureNoise scanline memoryFade"], ["Output and Seed", "mix seed"]],
+  astraHeroPoster: [["Composition", "moment backgroundScale backgroundX backgroundY backgroundBlur"], ["Thermal Color", "heat thermalMix thermalPalette thermalColorCount thermalContrast thermalBias heatColor1 heatColor2 heatColor3 heatColor4 heatColor5 heatColor6 bgA bgB"], ["Frame", "frameX frameY frameW frameH frameOpacity frameBorder frameShape frameRoundness frameWidth frameColor"], ["Typography", "titleText titleX titleY titleSize titleColor subtitleText subtitleSize"], ["Texture and Output", "grain vignette chromaGlow mix seed"]],
+  dittherTexture: [["Style", "texture algorithm palette paletteSteps charset style shape lineStyle colorMode pixelSnap"], ["Grid and Tone", "cell pointSize density exposure toneCurve edgeBoost"], ["Distortion", "scatter connectors lineWeight angle drift scanlines"], ["Color and Output", "backgroundOpacity imageOpacity opacity foreground background colorA colorB colorC colorD"], ["Seed", "seed"]],
+  displacement: [["Input maps", "map textureDataUrl dispType textureChannel textureFit textureInvert textureScale scale texPosX texPosY texRot texAsp waveShape"], ["Vector control", "midlevel strengthX strengthY linkXY amount mix dirMode angle"], ["Advanced shader options", "edge interp noiseType noiseScale noiseOct noiseSeed noiseMix"], ["Mask & shading", "maskMode maskLow maskHigh maskInvert maskScale maskX maskY maskRadius shade shadeHi shadeLo shadeMode"]],
+  pixelSort: [["Sort", "preset direction angleDeg centerX centerY sortKey order"], ["Spans", "spanMode brightLow brightHigh randMin randMax edgeThr"], ["Refine", "skipSpans seed seedDice"], ["Advanced", "maxRun mixSrc"]],
+  halfmode: [["Ink Colors", "hmBands ink1 ink2 ink3 ink4"], ["Presets", "theme wadaCombo"], ["Screen", "quality useOriginal pattern scale distress contrast brightness softness"], ["Paper and Ink", "background tintMode opaqueBottom inkMultiply inkFade dust plateDrift angleSpread rotate autoSort alphaMode"], ["Levels and Curves", "inBlack inWhite gamma curveSh curveMid curveHi"], ["Inks", "useInk1 useInk2 useInk3 useInk4"], ["Ink 1 Settings", "pat1 angle1 opacity1 fade1 offX1 offY1"], ["Ink 2 Settings", "pat2 angle2 opacity2 fade2 offX2 offY2"], ["Ink 3 Settings", "pat3 angle3 opacity3 fade3 offX3 offY3"], ["Ink 4 Settings", "pat4 angle4 opacity4 fade4 offX4 offY4"]],
+  distressor: [["Style", "style"], ["Shape Erosion", "melt shapeDistress choker"], ["Interior and Grit", "scale innerDistress innerEdge"], ["Fade and Contrast", "fade fadeStyle contrast seed"]],
+  topog: [["Contours", "blur levels width intensity contrast"], ["Color and Output", "lineColor outputMode mix"]],
+  vandal: [["Palette and Rendering", "vandalMode decalAsset decalX decalY decalScale decalStretchX decalStretchY decalRotation decalColor decalOpacity paletteCast vandalSoft vandalSoft1 vandalSoft2 vandalSoft3 vandalSoft4 vandalSoft5 vandalMasks vandalStop1 vandalStop2 vandalStop3 vandalStop4 vandalStop5 preset c1 c2 c3 c4 c5 c6 zones black white curve soft spray drop splatter mist thresh crush hue grain"], ["Spray scatter", "density particles radius maskStyle jitter variance pressure drip bleed cast mixb mix seed"]],
+  ascii: [["Source and Engine", "charset color invert cell asciiBackground asciiBackgroundColor asciiMode asciiEngine asciiPreset"], ["Characters and Grid", "asciiCustom asciiAspect asciiSize asciiColumns asciiGamma asciiThreshold asciiEdge asciiFill asciiDensity"], ["Enhanced Colors", "asciiColor asciiDark asciiLow asciiMid asciiHigh asciiLight asciiBands"], ["Tonal Ranges", "asciiBand1Start asciiBand1End asciiBand2Start asciiBand2End asciiBand3Start asciiBand3End asciiBand4Start asciiBand4End asciiBand5Start asciiBand5End asciiBandFeather"], ["Retro Effects and Output", "asciiGlow asciiScan asciiAberration asciiNoise asciiMix"], ["Animation", "asciiScramble asciiSeed"]],
+  chromaticSplit: [["Chromatic Split", "amount angle edgeOnly edgeThreshold"]],
+  sharpness: [],
+  starGlow: [["Compositing", "sgBlend sgOpacity"], ["Highlight Detection", "threshold knee intensity highlightBoost"], ["Streaks", "streaks sampleCount length alternate falloff angleDeg"], ["Color", "colorize gradFrom gradMid gradTo gradShift"]],
+  fadedCopy: [["Copy Transform", "offsetX offsetY opacity blur"]],
+  layerMix: [["Blend", "opacity blend"], ["Blend If", "biCanal biTLo0 biTLo1 biTHi0 biTHi1 biULo0 biULo1 biUHi0 biUHi1"]],
+  hueCurves: [],
+  thermal: [["Palette", "paletteMode colorCount heatColor1 heatColor2 heatColor3 heatColor4 heatColor5 heatColor6"], ["Heat Mapping", "heat bias intensity contrast"], ["Surface", "smudge smudgeScale aura grain"], ["Output and Seed", "mix seed"]],
+  glowEffect: [["Glow", "glow style range spread warmth direction motionMode saturation"]],
+  invertGhost: [["Mask", "invert maskDirection maskStart maskEnd"], ["Grain", "grainAmount grainSize grainRoughness"], ["Palette", "color1 color2 color3 color4 stop2 stop3"], ["Pattern", "patternType patternSize patternContrast patternMix"], ["Output and Seed", "mix seed"]],
+  tron: [["Hologram", "hologramColor coreHighlight glowIntensity glowSpread"], ["Signal", "scanlineSpacing scanlineOpacity signalGlitch chromaticShift"], ["Scene and Output", "projectorBeam floorGrid dustNoise backgroundDarken mix"]],
+  highlightStarburst: [["Detection", "astigmatismMode threshold sensitivity"], ["Rays", "rays length width angle chromaticDispersion asymmetry"], ["Glow and Output", "coreGlow haloRing tintColor intensity mix"]],
+  crtScreen: [["Screen style", "style curvature vignette"], ["Phosphor mask", "grille grilleMode grilleSize phosphor"], ["Scanlines & sync", "scanlines scanSpacing noise roll glitch"], ["Color & interference", "rainbow rainbowScale overdrive sparkle streaks chroma"], ["Glow & exposure", "glow glowRadius brightness contrast"], ["Module", "moduleScale"], ["Output", "mix seed"]],
+  blobTracker: [["Compositing & Detection", "blendMode opacity keyColor keyThreshold persistence debugMask randomPalette boxColor paletteSet"], ["Detection", "track sensitivity softness merge minSize maxSize maxBlobs fineTune"], ["Visualization", "lineWidth padding colors color inside dimOutside"], ["Box Visualization", "boxType boxBlend boxThickness boxOutlineOpacity boxFillOpacity"], ["Center & Captions", "centerType centerSize captionPosition captionSize captionBgOpacity"], ["Labels", "labels text tagBg"], ["Connections", "connections connect line lineOpacity"], ["Colors", "labelColor shapeColor bgColor lineColor junctionColor arrowColor"], ["Spawn (PRO)", "proMode proSpawnFrom proBright proEdge proSens proDark proShowSpawn"], ["General (PRO)", "proGamma proContrast proInvert"], ["Shape (PRO)", "proDensity proBoxScale proBoxShape proBlock proZoomBox proZoomAmt proStroke proAcquire proLock proTag proColorMode proJitter"], ["Lines (PRO)", "proLinkMode proLineShape proLineStyle proLineWidth proLinksPer proLinkReach"], ["Data (PRO)", "proDataStyle proDataChance"], ["Transform (PRO)", "proShowSource proPosX proPosY proSizeW proSizeH"], ["Presets (PRO)", "proPresetName proPresetSaveBtn proPresetApplyBtn proPresetDelBtn"]],
+  glassStudio: [["Mode and Texture", "glassMode glassScope glassTexChannel glassTexFit glassTexInvert glassTexScale glassTexSplit glassTexX glassTexY"], ["Frame Transform", "shape x y width height roundness rotation skewX skewY"], ["Output and Seed", "mix seed"], ["Fluted Glass", "flutedPattern ribWidth refractAmount prismDisplacement causticHighlight grooveShadow angle curvature glassGrain glassBlur"], ["Film Reflection", "flBlend flAmount flDispersion flReflection flReflScale flPatternType flRepeats flAngle flContrast flImperfect flImperfectScale"], ["Pixel Glass", "pixelCell pixelScaleMix pixelPatch pixelRefract pixelBevel pixelMagnify pixelFrost pixelHighlight pixelShadow pixelSparkle pixelGrain pixelChroma"], ["Tint", "tint tintColor"], ["Reflection", "reflectionAmount reflectionAngle beamWidth mirrorOpacity mirrorFlip reflectionBlur reflectionTint causticGlare fresnelRim"], ["Facets and Refraction", "direction pattern patternScale fracture facetSharpness causticSpectrum refractionDistance thickness refractionCount magnify chroma feather"], ["Liquid Ribs", "orientation amount ribWidthLiquid bend aberration innerMagnify highlight"], ["Rib Pattern", "ribOrientation ribPattern ribAmount ribWidthOnly ribPhase ribSecondaryAmount ribPrism"]],
+  blurStudio: [["Mode", "blurMode bsAmount bsAngle bsCenterX bsCenterY bsQuality bsPreserveEdges"], ["Directional Blur", "dirAngle dirDistance dirSamples"], ["Radial Blur", "radAmount radCenterX radCenterY"], ["Spin Blur", "spinCenterX spinCenterY spinSpeed spinRadius spinFalloff spinCount spinDir spinIntensity"], ["Lens and Gaussian", "lensRadius bokehRadius radius passes"], ["Output", "mix"], ["Texture", "textureAmount texture"], ["Motion Blur", "motionAmount motionAngle motionSamples mtMode mtScaling mtTaper mtCompress mtCurve mtOpacity mtMask mtPinsView mtPinTaper mtPinCompress mtPinOpacity mtPins"], ["Depth of Field", "depthMap invert depthFocus depthRange maxBlur dofFocusY dofRange dofBlur"], ["Field and Focus", "fieldPins focusX focusY focusBlur fieldRadius fieldReach"]],
+  mirrorEffect: [],
+  kaleidoscopeEffect: [],
+  rippleEffect: [["Distortion", "amount scale seed mix"]],
+  funnyEffect: [["Distortion", "amount scale seed mix"]],
+  wavesEffect: [["Wave", "amount intensity scale angle direction"], ["Output and Seed", "seed mix"]],
+  meltEffect: [["Distortion", "amount scale seed mix"]],
+  liquidEffect: [["Distortion", "amount scale seed mix"]],
+  stretchEffect: [["Stretch", "amount intensity scale angle direction"], ["Output", "mix"]],
+  lightWind: [["Wind", "amount intensity scale angle direction"], ["Output", "mix"]],
+  trailEffect: [["Trail", "amount intensity scale angle direction"], ["Output", "mix"]],
+  shadowEffect: [["Shadow", "amount intensity scale angle direction colorA"], ["Output", "mix"]],
+  acidMotion: [["Palette", "palette color1 color2 color3 color4"], ["Motion", "direction motion trails warp melt"], ["Color and Texture", "hueShift neon chroma feedback halftone grain contrast"], ["Output and Seed", "mix seed"]],
+  curveField: [["Curves", "lines length step turns"], ["Color and Output", "opacity colorMode"]],
+  cameraShake: [["Shake", "amount copies opacity seed"]],
+  depthExtrusion: [["Extrusion", "depth angle opacity tint"]],
+  tileShuffle: [["Tiles", "tile chaos spread seed"]],
+  datamosh: [["Datamosh", "block amount spread seed"]],
+  slitScan: [["Scan", "direction strip amount wave"]],
+  reshaper: [["Copies", "shapeMode shapeCount scaleStep rotationStep shiftStep"], ["Stroke", "strokeWidth strokeColor strokeOpacity"], ["Lighting and Output", "shadowDepth facetLighting mix"]],
+  kineticMotion: [["Motion", "amount angle sharpCenter centerX centerY"], ["Ghosts", "ghosts ghostDistance ghostFade"]],
+  sortedEffect: [["Sort", "preset direction angleDeg centerX centerY sortKey order"], ["Spans", "spanMode brightLow brightHigh randMin randMax edgeThr"], ["Refine", "skipSpans seed seedDice"], ["Advanced", "maxRun mixSrc"]],
+  astraPathRemix: [["Path", "stage progress p1x p1y p2x p2y p3x p3y"], ["Tiles", "tile chaos spread"], ["Slices", "heat sliceWidth sliceDepth angle noise"], ["Color and Output", "mix bgA bgB seed"]],
+  lensMaskAberration: [["Mask Transform", "mode shape x y width height rotation roundness blob edgeFeather"], ["Background", "background backgroundNoise"], ["Lens", "lensDistort lensZoom liquidWarp chroma chromaAngle"], ["Lighting and Output", "edgeGlow edgeDarken sourceLift mix seed"]],
+  waterdropEffect: [["Mode and Frame", "waterMode waterScope shape x y width height roundness rotation skewX skewY"], ["Drops", "dropCount dropMinSize dropMaxSize dropElongate dropWobble dropFlip"], ["Refraction and Lighting", "refractZoom dropDispersion bgBlur bgDim dropRim dropSpecular dropShadow microDrops"], ["Fog and Beads", "fogBlur fogAmount fogColor beadScale beadAmount"], ["Drips", "dripCount dripWidth dripWander dripLength dripClear dripHighlight"], ["Caustics", "causticScale causticIntensity causticSharpness causticRefract causticDispersion causticLayers depthDim"], ["Tint and Output", "waterTint waterTintColor mix seed"]],
+  jpegGlitch: [["Compression", "blurriness blurThreshold ringing compression blockSize acGain corruption detailLoss"], ["Corruption", "corruptStart corruptEnd corruptSeed breakingBytes maxRandomValue chromaLuma decoderMismatch qtcPosition qtcValue"], ["Decoder", "chromaMode inverseDCT ycbcrToRgb dequantize"], ["Master Curve", "masterX1 masterY1 masterX2 masterY2"], ["Channel Curves", "redX redY greenX greenY blueX blueY"], ["Displacement Map", "dispTexture dispFit dispScale dispCurve dispDirection dispMapBlur dispAmount debugMap"], ["Glitch Transform", "glitchScale offsetScale glitchAngle"], ["Channel Shift", "redShift greenShift blueShift redThreshold greenThreshold blueThreshold randomSeed"], ["Output and Seed", "mix seed"]],
+  blExposure: [],
+  blGamma: [],
+  blToneMap: [],
+  blPosterize: [],
+  blSepia: [],
+  blUnsharp: [],
+  blSensorNoise: [],
+  blKuwahara: [],
+  blChromaKey: [],
+  blColorSpill: [],
+  blDistanceKey: [],
+  blDilateErode: [],
+  blBilateral: [],
+  blKeying: [["Key Color", "keyColor tolerance"], ["Matte", "blackLevel whiteLevel dilate feather blur despill"]],
+  blTuneImage: [["Tone and Detail", "contrast colorBoost clarity detail sharpen preserveColors"]],
+  blAntiAlias: [],
+  blConvolve: [],
+  blDespeckle: [],
+  blMaskToSDF: [],
+  blNormalize: [],
+  blSplit: [],
+  blSwitch: [],
+  blRotate: [],
+  blScale: [],
+  blTranslate: [],
+  blFlip: [],
+  blGlare: [["Glare", "type threshold size mix"]],
+  blColorCorrection: [["Shadows", "shSat shGain"], ["Midtones", "miSat miGain"], ["Highlights", "hiSat hiGain"]],
+  blHueCorrect: [["Hue Correction", "hue range shift sat"]],
+  blRGBCurves: [["Channel Levels", "channel black white gamma"]],
+  blDifferenceKey: [],
+  blKeyingScreen: [],
+  blCrop: [["Crop", "left right top bottom"]],
+  blChannelKey: [["Channel Key", "channel low high invert"]],
+  blCornerPin: [["Corner Pins", "x1 y1 x2 y2 x3 y3 x4 y4"]],
+  blMapUV: [],
+  blInpaint: [],
+  blMovieDistortion: [],
+  contour: [["Contours", "threshold opacity background invert"]],
+  stripe: [["Stripes", "width opacity angle color"]],
+  gridSplit: [["Grid", "columns rows lineWidth"], ["Line Color", "lineColor lineOpacity"], ["Surface", "innerBevel stagger tileShift borderGlow"], ["Output", "mix"]],
+  sobelEffect: [["Edge Detection", "amount threshold"], ["Color and Output", "colorA colorD mix"]],
+  blocksEffect: [["Blocks", "amount scale colorA mix"]],
+  dotMatrix: [],
+  coloredBitmap: [["Palette", "palette colorCount color1 color2 color3 color4 color5 color6"], ["Gradient Mapping", "mapMode gradientMode gradientMix gradientAngle gradientCenterX gradientCenterY gradientScale gradientInvert"], ["Dither and Cells", "algorithm pixelSize cellGap shape inkSpread dither"], ["Tone and Edges", "posterize toneCurve contrast saturation edge edgeMode sourceDetail"], ["Print and Output", "registration scanlines background backgroundOpacity mix seed"]],
+  lofiEffect: [["Lo-fi", "amount intensity scale colorA"], ["Output and Seed", "seed mix"]],
+  fractureEffect: [["Fracture", "crackCount displace seed fractureEngine frostedBlur freeze"], ["Position", "panX panY rgbSplit angle impactX impactY"], ["Crack Outline", "contourWidth contourColor contourOpacity"], ["Lighting and Output", "glassHighlight tintColor tintAmount mix"]],
+  linearHalftone: [["Lines", "lineMode colorMode spacing thickness angle crossAngle centerX centerY"], ["Tone", "roughness contrast bias invert"], ["Wave", "wave waveScale phase edgeBoost softness"], ["Ink and Paper", "background backgroundOpacity ink ink2 ink3 ink4 overprint"], ["Texture and Output", "grain mix seed"]],
+  stippling: [["Dots", "density minSize maxSize"], ["Tone", "threshold curve jitter gap edgeDots"], ["Ink and Paper", "ink paper paperTexture sourceTint"], ["Output and Seed", "mix seed"]],
+  risoPrint: [["Ink and Paper", "inkA inkB useInkC inkC useInkD inkD paper paperTone"], ["Registration", "offset offsetY registration overprint"], ["Texture and Output", "dither grain mix seed"]],
+  photoScanSmudge: [["Scan Tone", "mode direction threshold contrast exposure"], ["Smudge", "smudge smearSamples"], ["Print Texture", "scanlines streaks dust scratches"], ["Ink and Output", "paper ink anaglyph blur mix seed"]],
+  foldedPaper: [],
+  scribble: [["Strokes", "density length width flow angle jitter"], ["Distortion", "textureBlur displace smear"], ["Layer and Palette", "layer blend border palette dither paper ink"], ["Output and Seed", "seed mix"]],
+  shapeGrid: [["Grid", "scale"], ["Palette and Output", "colorA colorB colorC colorD mix"]],
+  cutSubject: [],
+  effectStack: [["Effects", "stack"]],
+  maskBlend: [["Painted Mask", "maskId invert"]],
+  layers: [["Layers", "layers"]],
+  text: [["Text and Font", "text blocks font weight style"], ["Typography", "size sizePx leadMode leadPx tracking caps quality mode boxW kerning smallCaps underline strike"], ["Fill and Outline", "strokePos fillMode gradColor color stroke strokeColor"], ["Shadow", "shadow shadowColor shadowBlur shadowX shadowY"], ["Transform and Output", "align x y rotation opacity resLivre"]],
+  cloneStamp: [["Clone Brush", "maskId opacity"]],
+  paintColor: [["Color Brush", "maskId color opacity"]],
+  brush: [["Painting", "pintar limpar tool tipId paint"], ["Brush Tip", "color size hardness opacity flow spacing roundness angle"], ["Dynamics", "sizeJit opacityJit angleJit scatter count smoothing"], ["Blend and Canvas", "blend fundo bgCor fw fh"]],
+  audio: [["Source", "audioDataUrl"], ["Pulse Detection", "sens limiar sep corteG corteA"], ["Playback", "vol tocar pulsos"]],
+  audEq: [],
+  audComp: [],
+  audDist: [],
+  audSpread: [],
+  audGate: [["Gate", "gateThr gateAtk gateRel gateRed"]],
+  audFaixa: [],
+  audPan: [],
+  output: [],
+};
+const nodeControlPlans = new WeakMap();
+function nodeControlParams(type) {
+  const def = NODE_TYPES[type];
+  if (nodeControlPlans.has(def)) return nodeControlPlans.get(def);
+  const layout = NODE_CONTROL_LAYOUT[type];
+  if (!layout || !layout.length) return def.params;
+  const byKey = new Map(def.params.filter(p => p.type !== 'sec').map(p => [p.key, p]));
+  const ordered = [];
+  layout.forEach(([label, keys], i) => {
+    const params = keys.split(' ').map(key => byKey.get(key)).filter(Boolean);
+    if (!params.some(p => !p.hidden && p.type !== 'hidden' && p.type !== 'data')) return;
+    const legacy = def.params.find(p => p.type === 'sec' && p.label === label);
+    ordered.push({ type: 'sec', key: 'ui:' + type + ':' + i, label, tip: legacy && legacy.tip, closed: true });
+    // Keep the registry order inside each group (same descriptor objects).
+    const selected = new Set(params);
+    ordered.push(...def.params.filter(p => selected.has(p)));
+  });
+  nodeControlPlans.set(def, ordered);
+  return ordered;
+}
+/* NODE_GROUPS_END */
 
 /* =========================================================
    Test image (used when no image has been opened)
@@ -9834,6 +10068,8 @@ function mediaLinhas(n) {
   const rec = mediaRecDe(n);
   const anim = mediaEhAnim(rec);
   for (const el of n.mediaRows) el.style.display = anim ? '' : 'none';
+  const section = n.mediaRows[0] && n.mediaRows[0].closest('.ctl-sec');
+  if (section) section.style.display = anim ? '' : 'none';
   if (!anim) return;
   if (n.mediaInfoEl) {
     const q = rec.kind === 'gif' ? rec.quadros + ' ' + 'frames' : Math.round(rec.w) + '×' + Math.round(rec.h);
@@ -10916,8 +11152,8 @@ function halfModePanelVertical(n, body) {
   const reset=E('button','stk-btn','Restore Classic Separation');reset.type='button';
   controls.append(info,position,softenLabel,soften,reset);palette.append(title,svg,message,controls);
   for(let i=1;i<=4;i++)if(byKey['ink'+i])palette.append(byKey['ink'+i]);
-  const first=byKey.theme || Object.values(byKey)[0];if(first)body.insertBefore(palette,first);else body.append(palette);
-  const group=(label,cls='hm-group')=>{const d=document.createElement('details');d.className=cls;const head=E('summary','',label);head.style.cssText='cursor:pointer;padding:5px;color:var(--text-strong);font-size:11px';head.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('toggle',()=>{if(n.el?.isConnected)drawLinks();});d.append(head);body.append(d);return d;};
+  buildSection(body,{key:'halfmode:Ink Colors',label:'Ink Colors'},n).body.append(palette);
+  const group=(label,cls='hm-group')=>{const sec=buildSection(body,{key:'halfmode:'+label,label},n);sec.box.classList.add(cls);return sec.body;};
   const add=(parent,keys)=>{for(const key of keys)if(byKey[key])parent.append(byKey[key]);};
   const presets=group('Presets');add(presets,['theme','wadaCombo']);
   const screen=group('Screen');add(screen,['quality','useOriginal','pattern','scale','distress','contrast','brightness','softness']);
@@ -10926,9 +11162,9 @@ function halfModePanelVertical(n, body) {
   const inks=group('Inks');
   for(let i=1;i<=4;i++)if(byKey['useInk'+i])inks.append(byKey['useInk'+i]);
   for(let i=1;i<=4;i++){
-    const box=document.createElement('details');box.className='hm-ink-settings';box.dataset.ink=i;
-    const head=E('summary','','Ink '+i+' settings');head.style.cssText='cursor:pointer;padding:5px;font-size:11px;color:var(--text-strong)';head.addEventListener('pointerdown',e=>e.stopPropagation());box.addEventListener('toggle',()=>{if(n.el?.isConnected)drawLinks();});box.append(head);
-    add(box,['pat'+i,'angle'+i,'opacity'+i,'fade'+i,'offX'+i,'offY'+i]);inks.append(box);
+    const section=buildSection(inks,{key:'halfmode:ink'+i,label:'Ink '+i+' Settings'},n);
+    section.box.classList.add('hm-ink-settings');section.box.dataset.ink=i;
+    add(section.body,['pat'+i,'angle'+i,'opacity'+i,'fade'+i,'offX'+i,'offY'+i]);
   }
   // Keep future controls reachable without requiring a change here.
   const remaining=Object.values(byKey).filter(el=>el.parentElement===body);
@@ -11109,13 +11345,11 @@ function vandalPaletteUI(n, body) {
   panel.addEventListener('pointerdown',e=>e.stopPropagation());panel.addEventListener('click',e=>e.stopPropagation());
   const svg=document.createElementNS(SVGNS,'svg');svg.setAttribute('viewBox','0 0 320 190');svg.style.cssText='width:100%;height:auto;touch-action:none;overflow:visible';svg.setAttribute('aria-label','Color bands and luminance boundaries');
   const detail=E('div','vandal-detail');detail.style.cssText='text-align:center;font-size:11px;color:#bdbdbd';
-  const tabs=E('div','vandal-tabs');tabs.style.cssText='display:flex;gap:4px;border-bottom:1px solid #555;min-width:0';
-  const sections=['Palette','Settings','Effects'].map(()=>{const e=E('div','vandal-section');e.style.cssText='display:flex;flex-direction:column;gap:5px';return e;});
   const names=['Palette Warehouse','Render Settings','Paint Effects'];
-  names.forEach((name,i)=>{const b=E('button','stk-btn',name);b.type='button';b.style.cssText='flex:1 1 0;min-width:0;height:auto;min-height:32px;padding:4px 2px;font-size:10px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;background:transparent;border:0;border-bottom:2px solid transparent';b.addEventListener('click',()=>{sections.forEach((v,j)=>v.style.display=i===j?'flex':'none');tabs.querySelectorAll('button').forEach((x,j)=>x.style.borderBottomColor=i===j?'#eee':'transparent');});tabs.append(b);});
+  const sections=names.map(label=>buildSection(panel,{key:'vandal:'+label,label},n).body);
   const softenRow=E('label','vandal-soften','Boundary softness 1');softenRow.style.cssText='font-size:10px;color:#ccc;display:flex;flex-direction:column;gap:3px';
   const softenInput=document.createElement('input');softenInput.type='range';softenInput.min='0';softenInput.max='100';softenInput.step='1';softenInput.setAttribute('aria-label','Selected boundary softness');softenRow.append(softenInput);
-  panel.append(svg,detail,softenRow,tabs,...sections);body.insertBefore(panel,body.querySelector('[data-pkey="vandalMode"]') || body.firstChild);
+  sections[0].append(svg,detail,softenRow);body.insertBefore(panel,body.querySelector('[data-pkey="vandalMode"]') || body.firstChild);
   const buttons=E('div');buttons.style.cssText='display:flex;gap:4px';
   const input=document.createElement('input');input.type='file';input.accept='.gpl,.json,.txt,text/plain,application/json';input.style.display='none';
   const load=E('button','stk-btn','Import Palette');load.type='button';load.addEventListener('click',()=>input.click());buttons.append(load,input);sections[0].append(buttons);
@@ -11165,7 +11399,7 @@ function vandalPaletteUI(n, body) {
   svg.addEventListener('pointercancel',()=>{if(drag>=0){drag=-1;commit();}});
   for(const key of ['c1','c2','c3','c4','c5','c6','zones','vandalSoft1','vandalSoft2','vandalSoft3','vandalSoft4','vandalSoft5']){const prev=n.ui[key];n.ui[key]=()=>{if(prev)prev();redraw();};}
   for(const key of ['c1','c2','c3','c4','c5','c6']){const row=body.querySelector('[data-pkey="'+key+'"]');if(row)row.querySelectorAll('input').forEach(el=>{el.addEventListener('input',redraw);el.addEventListener('change',redraw);});}
-  redraw();tabs.querySelector('button').click();return {panel,sections};
+  redraw();return {panel,sections};
 }
 
 /* Conversão local: alpha é preferido quando existe transparência; para imagens
@@ -11402,13 +11636,13 @@ function vandalPanel(n, body) {
   const palette=new Set(['preset','c1','c2','c3','c4','c5','c6','zones','vandalSoft','paletteCast']);
   const placement=new Set(['vandalMode','decalAsset','decalX','decalY','decalScale','decalStretchX','decalStretchY','decalRotation','decalColor','decalOpacity']);
   const controls=Array.from(body.querySelectorAll('[data-pkey]')).filter(e=>!panel.contains(e));
-  const group=(title,open=false)=>{const d=document.createElement('details');d.className='vandal-group';d.open=open;const summary=E('summary','',title);summary.style.cssText='cursor:pointer;padding:5px;color:#eee';d.append(summary);sections[2].append(d);return d;};
+  const group=title=>{const sec=buildSection(sections[2],{key:'vandal:'+title,label:title},n);sec.box.classList.add('vandal-group');return sec.body;};
   const sprayGroup=group('Spray Texture'),scatterGroup=group('Spray Scatter'),blendGroup=group('Blend and Tone');
   const scatterKeys=new Set(['density','particles','radius','maskStyle','jitter','variance','pressure','drip','bleed','cast']);
   const blendKeys=new Set(['mixb','mix','black','white','curve','soft','thresh','crush','hue','seed']);
   for(const el of controls){const key=el.dataset.pkey;if(/^c[1-6]$/.test(key)){el.remove();continue;}if(palette.has(key))sections[0].append(el);else if(placement.has(key))sections[1].append(el);else (scatterKeys.has(key)?scatterGroup:blendKeys.has(key)?blendGroup:sprayGroup).append(el);}
   body.querySelectorAll('.ctl-sec').forEach(el=>{if(!el.querySelector('[data-pkey]'))el.remove();});
-  const localGroup=group('Local Mask',true);
+  const localGroup=group('Local Mask');
   const renderLibrary=vandalLibrary(n,localGroup);
   vandalLocalMaskUI(n,localGroup);
   const assetSelect=sections[1].querySelector('[data-pkey="decalAsset"] select');
@@ -11485,8 +11719,10 @@ function distressDocker(n, body) {
   const nodeEl = body.closest('.node');
   if (nodeEl) { nodeEl.style.width = (Number(n.params.dsW) || 320) + 'px'; addPanelResize(n, nodeEl, 'dsW'); }
   const dock = E('div', 'dsdock');
-  const put = k => { if (byKey[k]) dock.append(byKey[k]); };
-  const sec = t => dock.append(E('div', 'dssec', t));
+  let target;
+  const put = k => { if (byKey[k]) target.append(byKey[k]); };
+  const sec = label => { target = buildSection(dock,{key:'distressor:'+label,label},n).body; };
+  sec('Style');
   const head = E('div', 'dshead');
   head.append(byKey.style);
   const mkBtn = (label, title, fn) => {
@@ -11505,7 +11741,7 @@ function distressDocker(n, body) {
   mkBtn('◀', 'Previous style', () => cycle(-1));
   mkBtn('▶', 'Next style', () => cycle(1));
   mkBtn('Reset', 'Restore this style\'s default values', () => applyDistressStyle(n));
-  dock.append(head);
+  target.append(head);
   const sel = byKey.style.querySelector('select');
   if (sel) sel.addEventListener('change', () => applyDistressStyle(n));
   sec('Shape erosion');
@@ -11523,8 +11759,8 @@ function distressDocker(n, body) {
     refreshNodeControls(n);
     markDirty(n.id);
   });
-  dock.append(dice);
-  body.insertBefore(dock, body.querySelector('[data-pkey]'));
+  target.append(dice);
+  body.append(dock);
 }
 
 function fx6Mark(ctx, shape, x, y, size, angle = 0) {
@@ -13438,18 +13674,11 @@ function asciiApplyPreset(n, preset) {
 function asciiPanel(n, body) {
   const rows = {};
   for (const el of [...body.children]) if (el.dataset?.pkey) rows[el.dataset.pkey] = el;
-  const group = (title, keys) => {
-    const d = document.createElement('details'); d.className = 'ascii-group';
-    const h = E('summary', '', title); h.style.cssText = 'cursor:pointer;padding:5px;font-size:11px;color:var(--text-strong)';
-    h.addEventListener('pointerdown', e => e.stopPropagation());
-    d.addEventListener('toggle', () => { if (n.el?.isConnected) drawLinks(); });
-    d.append(h); for (const key of keys) if (rows[key]) d.append(rows[key]); body.append(d);
-  };
-  group('Characters and grid', ['asciiCustom','asciiAspect','asciiSize','asciiColumns','asciiGamma','asciiThreshold','asciiEdge','asciiFill','asciiDensity']);
-  group('Enhanced colors', ['asciiColor','asciiDark','asciiLow','asciiMid','asciiHigh','asciiLight','asciiBands']);
-  group('Adjustable tonal ranges', ['asciiBand1Start','asciiBand1End','asciiBand2Start','asciiBand2End','asciiBand3Start','asciiBand3End','asciiBand4Start','asciiBand4End','asciiBand5Start','asciiBand5End','asciiBandFeather']);
-  group('Retro effects and mix', ['asciiGlow','asciiScan','asciiAberration','asciiNoise','asciiMix']);
-  group('Animation', ['asciiScramble','asciiSeed']);
+  for (const [label, keys] of NODE_CONTROL_LAYOUT.ascii) {
+    const section = buildSection(body, { key: 'ascii:' + label, label }, n);
+    section.box.classList.add('ascii-group');
+    for (const key of keys.split(' ')) if (rows[key]) section.body.append(rows[key]);
+  }
 }
 // ========== ASCII ENHANCEMENT END ==========
 
@@ -29595,6 +29824,7 @@ function createNode(type, x, y, opts = {}) {
 }
 
 function releaseNode(n) {
+  if (grpRO && n.el) grpRO.unobserve(n.el);
   releaseSteps(n);
   mediaNoFree(n);
   if (n.cache && n.cache.pooled) n.cache.pooled.busy = false;
@@ -29638,9 +29868,9 @@ function refreshGlassNodes(soSujos) {
      próprio nó e do link do socket Texture — ambos passam pelo
      conjunto sujo do markDirty (connect/removeLink chamam
      markDirty(to)). Fora dele, varrer o DOM a cada tick era desperdício. */
-  for (const n of nodes.values()) {
+  const candidates = soSujos ? Array.from(soSujos, id => nodes.get(id)).filter(Boolean) : nodes.values();
+  for (const n of candidates) {
     if (n.type !== 'glassStudio' || !n.el) continue;
-    if (soSujos && !soSujos.has(n.id)) continue;
     glassAplicaVis(n.el, n.params, n);
   }
 }
@@ -29649,6 +29879,12 @@ function markDirty(id) {
     const nd = nodes.get(id);
     if (nd && nd.type === 'perspectiveWarp' && nd.ui.pviewAgenda) nd.ui.pviewAgenda();
   }
+  const outgoing = new Map();
+  for (const l of links) {
+    let next = outgoing.get(l.from);
+    if (!next) outgoing.set(l.from, next = []);
+    next.push(l.to);
+  }
   const stack = [id], seen = new Set();
   while (stack.length) {
     const cur = stack.pop();
@@ -29656,7 +29892,8 @@ function markDirty(id) {
     seen.add(cur);
     const n = nodes.get(cur);
     if (n) n.dirty = true;
-    for (const l of links) if (l.from === cur) stack.push(l.to);
+    const next = outgoing.get(cur);
+    if (next) for (const to of next) stack.push(to);
   }
   refreshGlassNodes(seen);   // Texture socket link changes come through here
 }
@@ -30159,11 +30396,11 @@ function buildNodeEl(n) {
     body.append(r);
   });
 
-  if (n.type === 'image') buildImageBody(n, body);
-  if (n.type === 'audio') buildAudioBody(n, body);
-  if (AUD_FX_TIPOS[n.type]) buildAudFxBody(n, body);
+  if (n.type === 'image') buildImageBody(n, buildSection(body,{key:'media',label:'Media'},n).body);
+  if (n.type === 'audio') buildAudioBody(n, buildSection(body,{key:'audioFile',label:'Audio File'},n).body);
+  if (n.type === 'audEq') buildAudFxBody(n, buildSection(body,{key:'equalizer',label:'Equalizer'},n).body);
   buildControls(n, body);
-  if (n.type === 'image') mediaMontaControles(n, body);   // mode/speed/start (GIF and video only)
+  if (n.type === 'image') mediaMontaControles(n, buildSection(body,{key:'playback',label:'Playback'},n).body);   // mode/speed/start (GIF and video only)
   if (n.type === 'ascii') asciiPanel(n, body);
   if (n.type === 'halfmode') halfModePanelVertical(n, body);   // 2.9.64: vertical in all builds; height follows the linked inks
   if (n.type === 'distressor') { if (EE_DOCK_H) distressDocker(n, body); else panelVerticalLargura(n, body, 'dsW'); }   // web: horizontal · APK: vertical
@@ -32185,30 +32422,44 @@ function glowAplicaVis(raiz, params) {
   raiz.querySelectorAll('[data-pkey]').forEach(el => { el.style.display = vis.has(el.dataset.pkey) ? '' : 'none'; });
 }
 
-/* 3.8.0 — seção recolhível do nó (Input maps / Vector control / Advanced / Mask).
-   O cabeçalho é um botão; o estado fica no localStorage para o painel abrir como o usuário deixou. */
-function buildSection(body, p) {
+/* SECTION_UI_START */
+// Weak keys: remembered for this node object only; never written to project/localStorage.
+const nodeSectionState = new WeakMap();
+let sectionUid = 0, sectionLinksQueued = false;
+function sectionLayoutChanged() {
+  if (sectionLinksQueued) return;
+  sectionLinksQueued = true;
+  requestAnimationFrame(() => { sectionLinksQueued = false; drawLinks(); });
+}
+function buildSection(body, p, n) {
   const box = E('div', 'ctl-sec');
-  const b = E('button', 'ctl-sec-h', '▾ ' + p.label);
+  const b = E('button', 'ctl-sec-h');
   b.type = 'button';
   if (p.tip) b.title = p.tip;
   const conteudo = E('div', 'ctl-sec-b');
-  const chave = 'node-image-editor:sec:' + (p.key || p.label);
-  const marca = fechada => { b.textContent = (fechada ? '▸ ' : '▾ ') + p.label; box.classList.toggle('fold', fechada); };
+  conteudo.id = 'node-section-' + (++sectionUid);
+  b.setAttribute('aria-controls', conteudo.id);
+  const key = p.key || p.label;
+  let state = n && nodeSectionState.get(n);
+  if (n && !state) { state = new Map(); nodeSectionState.set(n, state); }
+  const marca = closed => {
+    b.textContent = (closed ? '▸ ' : '▾ ') + p.label;
+    b.setAttribute('aria-expanded', String(!closed));
+    box.classList.toggle('is-folded', closed);
+  };
+  marca(state ? state.get(key) !== false : true);
   b.addEventListener('pointerdown', e => e.stopPropagation());
   b.addEventListener('click', e => {
     e.stopPropagation();
-    const fechada = !box.classList.contains('fold');
-    marca(fechada);
-    try { localStorage.setItem(chave, fechada ? '1' : '0'); } catch (_) {}
+    const closed = !box.classList.contains('is-folded');
+    if (state) state.set(key, closed);
+    marca(closed);
+    sectionLayoutChanged(); // UI-only: no dirty flags, render or undo entry.
   });
-  let gravado = null;
-  try { gravado = localStorage.getItem(chave); } catch (_) {}
-  if (gravado === '1' || (gravado === null && p.closed)) marca(true);   // seção "closed": recolhida até o usuário abrir (a escolha dele fica gravada)
-  box.append(b, conteudo);
-  body.append(box);
+  box.append(b, conteudo); body.append(box);
   return { box, body: conteudo };
 }
+/* SECTION_UI_END */
 /* CRT Screen: cada parâmetro tem interruptor próprio. Desligar grava
    crtOff[key]=false (o valor salvo fica intacto e o controle continua
    editável); ligar apaga a flag. Sem flag = ligado (projetos antigos). */
@@ -32239,8 +32490,10 @@ function crtParamRow(n, p, el) {
 }
 function buildControls(n, body) {
   let destino = body;                          // 3.8.0: seção recolhível corrente
-  for (const p of NODE_TYPES[n.type].params) {
-    if (p.type === 'sec') { destino = buildSection(body, p).body; continue; }
+  // Custom editors move the SAME controls into the shared sections below.
+  const custom = ['halfmode', 'vandal', 'ascii'].includes(n.type) || (n.type === 'distressor' && EE_DOCK_H);
+  for (const p of custom ? NODE_TYPES[n.type].params : nodeControlParams(n.type)) {
+    if (p.type === 'sec') { if (!custom) destino = buildSection(body, p, n).body; continue; }
     if (p.hidden) continue;                      // 3.5.0: este controle é montado pelo painel do nó
     let el = null;
     if (p.type === 'num') el = makeSlider(n, p, true);

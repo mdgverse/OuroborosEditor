@@ -87,7 +87,7 @@ assert.deepEqual(calls.map(x=>x.name),['vandalBase','vandalDecal']);
 assert(Math.abs(calls[1].uniforms.uRotation[0])<1e-9);assert.equal(calls[1].uniforms.uRotation[1],1);
 const shader=html.slice(html.indexOf('SHADERS.vandalDecal = `'),html.indexOf('/* Topog:',html.indexOf('SHADERS.vandalDecal = `')));
 assert(shader.includes('texture(uSrc,vUv)'));assert(shader.includes('vec2((uAsset+m.x)*0.25,m.y)'));
-assert(html.includes("group('Local Mask',true)"));assert(html.includes("className='vandal-group'"));
+assert(html.includes("group('Local Mask')"));assert(html.includes("sec.box.classList.add('vandal-group')"));
 assert(html.includes("'Rotation (°)'"));assert(html.includes('vandal-mask-visibility'));assert(html.includes('vandal-mask-delete'));
 console.log('Vandal: rotação, visibilidade e orientação da máscara OK');
 
@@ -123,10 +123,10 @@ console.log('Vandal: biblioteca visível e carregamento recuperável OK');
 // The bundled library belongs in Paint Effects / Local Mask, next to imports.
 const panelStart=html.indexOf('function vandalPanel('),panelEnd=html.indexOf('function addPanelResize(',panelStart);
 const panelSource=html.slice(panelStart,panelEnd);
-assert(panelSource.includes("const localGroup=group('Local Mask',true)"));
+assert(panelSource.includes("const localGroup=group('Local Mask')"));
 assert(panelSource.includes('vandalLibrary(n,localGroup)'));
 assert(panelSource.includes('vandalLocalMaskUI(n,localGroup)'));
-assert(html.includes('white-space:normal;overflow-wrap:anywhere'));
+assert(html.includes('white-space:normal;overflow-wrap:anywhere')); // unified headers wrap on narrow screens
 console.log('Vandal: biblioteca em Local Mask e abas adaptáveis OK');
 
 // Bundled textures and imported images are independent layers, with legacy

@@ -47,6 +47,10 @@ jobs:
         run: node tests/halfmode-bands.test.mjs
       - name: HalfMode (painel compacto e inks)
         run: node tests/halfmode-panel.test.mjs
+      - name: Registry-wide parameter sections (contracts and shared UI)
+        run: node tests/node-sections.test.mjs
+      - name: Dirty graph traversal (semantics and performance)
+        run: node tests/dirty-graph.test.mjs
       - name: Minimal Dots (geometry and native Canvas)
         run: |
           npm install --prefix /tmp/md-canvas @napi-rs/canvas@1.2.1 --no-audit --no-fund

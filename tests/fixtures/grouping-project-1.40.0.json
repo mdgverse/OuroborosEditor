@@ -1,0 +1,267 @@
+{
+  "v": 1,
+  "wireCurve": {
+    "mode": "bezier",
+    "tension": 50
+  },
+  "nodes": [
+    {
+      "id": 222,
+      "type": "fill",
+      "x": 0,
+      "y": 0,
+      "params": {
+        "modo": "gradiente",
+        "cor": "#ffffff",
+        "gCorA": "#ffffff",
+        "gCorB": "#3a6ea5",
+        "gTipo": "linear",
+        "gX1": 50,
+        "gY1": 0,
+        "gX2": 50,
+        "gY2": 100,
+        "gAng": 90,
+        "fw": 64,
+        "fh": 64,
+        "cRad": 0
+      },
+      "imgId": null,
+      "collapsed": false,
+      "tf": {
+        "loc.x": 0,
+        "loc.y": 0,
+        "loc.z": 0,
+        "rot.x": 0,
+        "rot.y": 0,
+        "rot.z": 0,
+        "sca": 1,
+        "sca.y": 1,
+        "opa": 1
+      },
+      "animOpen": false,
+      "bypass": false
+    },
+    {
+      "id": 223,
+      "type": "brightness",
+      "x": 300,
+      "y": 0,
+      "params": {
+        "brightness": 0,
+        "contrast": 17,
+        "saturation": 72,
+        "exposure": 0
+      },
+      "imgId": null,
+      "collapsed": false,
+      "tf": {
+        "loc.x": 0,
+        "loc.y": 0,
+        "loc.z": 0,
+        "rot.x": 0,
+        "rot.y": 0,
+        "rot.z": 0,
+        "sca": 1,
+        "sca.y": 1,
+        "opa": 1
+      },
+      "animOpen": false,
+      "bypass": false
+    },
+    {
+      "id": 224,
+      "type": "output",
+      "x": 600,
+      "y": 0,
+      "params": {},
+      "imgId": null,
+      "collapsed": false,
+      "tf": {
+        "loc.x": 0,
+        "loc.y": 0,
+        "loc.z": 0,
+        "rot.x": 0,
+        "rot.y": 0,
+        "rot.z": 0,
+        "sca": 1,
+        "sca.y": 1,
+        "opa": 1
+      },
+      "animOpen": false,
+      "bypass": false
+    }
+  ],
+  "links": [
+    {
+      "from": 222,
+      "to": 223,
+      "input": 0
+    },
+    {
+      "from": 223,
+      "to": 224,
+      "input": 0
+    }
+  ],
+  "zipTies": [],
+  "previewId": null,
+  "tl": {
+    "v": 1,
+    "fps": 24,
+    "start": 1,
+    "end": 96,
+    "frame": 1,
+    "loop": true,
+    "autoKey": false,
+    "scope": "sel",
+    "keys": {}
+  },
+  "groups": [],
+  "it": {
+    "v": 2,
+    "focusId": null,
+    "legacy": null
+  },
+  "ab": {
+    "v": 1,
+    "next": 2,
+    "active": "amxmj3m4fii76v",
+    "list": [
+      {
+        "id": "amxmj3m4fii76v",
+        "name": "Artboard 1",
+        "seq": 1,
+        "w": 64,
+        "h": 64,
+        "graph": {
+          "wireCurve": {
+            "mode": "bezier",
+            "tension": 50
+          },
+          "nodes": [
+            {
+              "id": 222,
+              "type": "fill",
+              "x": 0,
+              "y": 0,
+              "params": {
+                "modo": "gradiente",
+                "cor": "#ffffff",
+                "gCorA": "#ffffff",
+                "gCorB": "#3a6ea5",
+                "gTipo": "linear",
+                "gX1": 50,
+                "gY1": 0,
+                "gX2": 50,
+                "gY2": 100,
+                "gAng": 90,
+                "fw": 64,
+                "fh": 64,
+                "cRad": 0
+              },
+              "imgId": null,
+              "collapsed": false,
+              "tf": {
+                "loc.x": 0,
+                "loc.y": 0,
+                "loc.z": 0,
+                "rot.x": 0,
+                "rot.y": 0,
+                "rot.z": 0,
+                "sca": 1,
+                "sca.y": 1,
+                "opa": 1
+              },
+              "animOpen": false
+            },
+            {
+              "id": 223,
+              "type": "brightness",
+              "x": 300,
+              "y": 0,
+              "params": {
+                "brightness": 0,
+                "contrast": 17,
+                "saturation": 72,
+                "exposure": 0
+              },
+              "imgId": null,
+              "collapsed": false,
+              "tf": {
+                "loc.x": 0,
+                "loc.y": 0,
+                "loc.z": 0,
+                "rot.x": 0,
+                "rot.y": 0,
+                "rot.z": 0,
+                "sca": 1,
+                "sca.y": 1,
+                "opa": 1
+              },
+              "animOpen": false
+            },
+            {
+              "id": 224,
+              "type": "output",
+              "x": 600,
+              "y": 0,
+              "params": {},
+              "imgId": null,
+              "collapsed": false,
+              "tf": {
+                "loc.x": 0,
+                "loc.y": 0,
+                "loc.z": 0,
+                "rot.x": 0,
+                "rot.y": 0,
+                "rot.z": 0,
+                "sca": 1,
+                "sca.y": 1,
+                "opa": 1
+              },
+              "animOpen": false
+            }
+          ],
+          "links": [
+            {
+              "from": 222,
+              "to": 223,
+              "input": 0
+            },
+            {
+              "from": 223,
+              "to": 224,
+              "input": 0
+            }
+          ],
+          "zipTies": [],
+          "previewId": null,
+          "tl": {
+            "v": 1,
+            "fps": 24,
+            "start": 1,
+            "end": 96,
+            "frame": 1,
+            "loop": true,
+            "autoKey": false,
+            "scope": "sel",
+            "keys": {}
+          },
+          "groups": []
+        },
+        "thumb": null,
+        "view": {
+          "zoom": 0.9283140696347032,
+          "panX": 0,
+          "panY": 57.73754102454339
+        }
+      }
+    ],
+    "doc": {
+      "order": [
+        "amxmj3m4fii76v"
+      ],
+      "spacing": 0
+    }
+  }
+}
