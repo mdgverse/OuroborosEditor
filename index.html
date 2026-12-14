@@ -620,7 +620,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.39.0';
+const APP_VERSION = '1.40.0';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
@@ -3051,6 +3051,29 @@ const NODE_TYPES = {
      o mesmo assunto cicla por tratamentos a cada poucos quadros;
      aqui cada ingrediente tem Amount próprio e Style Variant troca a
      "camada" (seed). Ver docs/spiderverse.md. */
+  minimalDots: {
+    title: 'Minimal Dots', cat: 'style', inputs: ['Image'],
+    kw: 'minimal dots circle grid riso poster print paper halftone pontos circulos reticula',
+    params: [
+      SEC('mdGrid', 'Grid / Dots', 'Perfect circles on an even grid. Dot Size is spacing per 1000 units of the short edge, independent of preview resolution.', true),
+      NUM('dotSize', 'Dot Size', 2, 100, 14),
+      NUM('sizeMin', 'Size Min (%)', 0, 100, 0), NUM('sizeMax', 'Size Max (%)', 0, 100, 92),
+      ENUM('invert', 'Invert', [['no', 'Off'], ['yes', 'On']], 'no'),
+      NUM('gamma', 'Gamma', 0.2, 3, 1, 0.05), NUM('contrast', 'Contrast (%)', 0, 300, 130),
+      SEC('mdColor', 'Color', 'Single Tone sizes by darkness. Two Tone uses the secondary ink above the highlight threshold; its size grows toward white.', true),
+      COL('background', 'Background Color', '#D96570'), COL('color1', 'Dot Color 1', '#202723'),
+      COL('color2', 'Dot Color 2', '#F4E6CB'),
+      ENUM('colorMode', 'Color Mode', [['single', 'Single Tone'], ['two', 'Two Tone']], 'two'),
+      ENUM('secondary', 'Enable Dot Color 2', [['yes', 'On'], ['no', 'Off']], 'yes'),
+      NUM('highlight', 'Highlight Threshold (%)', 10, 90, 55),
+      SEC('mdTexture', 'Texture', 'Deterministic paper grain across background and dots; zero skips this pass.', true),
+      NUM('grain', 'Grain Amount (%)', 0, 100, 12),
+      SEC('mdOutput', 'Output', 'Opacity and blend composite the poster over the input. Show Source adds a 35% alignment overlay (not intended for final output).', true),
+      NUM('opacity', 'Opacity (%)', 0, 100, 100),
+      ENUM('blend', 'Blend Mode', [['normal', 'Normal'], ['multiply', 'Multiply'], ['screen', 'Screen'], ['overlay', 'Overlay']], 'normal'),
+      ENUM('showSource', 'Show Source', [['no', 'Off'], ['yes', 'On']], 'no'),
+    ],
+  },
   spiderVerse: {
     title: 'SpiderVerse', cat: 'style', inputs: ['Image'],
     kw: 'spiderverse spider verse comic gibi halftone ben-day glitch chroma ink doodle marvel pop',
@@ -13082,6 +13105,92 @@ function lwRender(src, W, H, p, maskCv, bgCv) {
 
 /* Render SpiderVerse: processa 1x (CPU), halftone em Path2D agrupado
    por cor, glitch por drawImage em tiras, rabiscos com franja RGB. */
+/* MD_PURE_START */
+// Small, resolution-independent geometry buffer: [normalised x, y, diameter, ink].
+function mdGeometry(samples, cols, rows, p) {
+  const count = cols * rows, dots = new Float32Array(count * 4);
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const lo = clamp(Number(p.sizeMin ?? 0) / 100), hi = clamp(Number(p.sizeMax ?? 92) / 100);
+  const min = Math.min(lo, hi), max = Math.max(lo, hi);
+  const gamma = Math.max(0.2, Number(p.gamma ?? 1));
+  const contrast = Math.max(0, Number(p.contrast ?? 130) / 100);
+  const split = Math.max(0.1, Math.min(0.9, Number(p.highlight ?? 55) / 100));
+  const two = p.colorMode !== 'single' && p.secondary !== 'no';
+  for (let i = 0; i < count; i++) {
+    const j = i * 4, alpha = samples[j + 3] / 255;
+    // Transparent source is empty paper, not hidden RGB or a black silhouette.
+    let tone = (0.2126 * samples[j] + 0.7152 * samples[j+1] + 0.0722 * samples[j+2]) / 255;
+    tone = tone * alpha + 1 - alpha;
+    tone = clamp((Math.pow(tone, 1 / gamma) - 0.5) * contrast + 0.5);
+    if (p.invert === 'yes') tone = 1 - tone;
+    const light = two && tone >= split;
+    const strength = light ? (tone - split) / (1 - split) : (two ? (split - tone) / split : 1 - tone);
+    dots[j] = (i % cols + 0.5) / cols;
+    dots[j+1] = (Math.floor(i / cols) + 0.5) / rows;
+    dots[j+2] = alpha === 0 ? 0 : min + (max - min) * Math.sqrt(clamp(strength));
+    dots[j+3] = light ? 1 : 0;
+  }
+  return dots;
+}
+function mdGrid(W, H, p) {
+  let cell = Math.min(W, H) * Math.max(2, Number(p.dotSize ?? 14)) / 1000;
+  // Bounded geometry even for unusually wide/tall inputs.
+  cell = Math.max(cell, Math.sqrt(W * H / 160000));
+  return [Math.max(1, Math.floor(W / cell)), Math.max(1, Math.floor(H / cell))];
+}
+function mdPaper() {
+  const data = new Uint8ClampedArray(128 * 128 * 4);
+  let seed = 731;
+  for (let i = 0; i < data.length; i += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+    data[i] = data[i+1] = data[i+2] = seed >>> 24;
+    data[i+3] = 255;
+  }
+  return data;
+}
+/* MD_PURE_END */
+let mdPaperTile = null;
+function mdRender(src, W, H, p) {
+  const opacity = Math.max(0, Math.min(1, Number(p.opacity ?? 100) / 100));
+  if (!opacity && p.showSource !== 'yes') return src;
+  const [cols, rows] = mdGrid(W, H, p);
+  const sample = fx7NewCanvas(cols, rows), sg = sample.getContext('2d', { willReadFrequently: true });
+  sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = 'high';
+  sg.drawImage(src, 0, 0, cols, rows);
+  const dots = mdGeometry(sg.getImageData(0, 0, cols, rows).data, cols, rows, p);
+  const poster = fx7NewCanvas(W, H), g = poster.getContext('2d');
+  g.fillStyle = p.background || '#D96570'; g.fillRect(0, 0, W, H);
+  const paths = [new Path2D(), new Path2D()];
+  const cell = Math.min(W / cols, H / rows);
+  for (let j = 0; j < dots.length; j += 4) {
+    const r = dots[j+2] * cell * 0.5;
+    if (r <= 0) continue;
+    const x = dots[j] * W, y = dots[j+1] * H, path = paths[dots[j+3]];
+    path.moveTo(x + r, y); path.arc(x, y, r, 0, Math.PI * 2);
+  }
+  g.fillStyle = p.color1 || '#202723'; g.fill(paths[0]);
+  g.fillStyle = p.color2 || '#F4E6CB'; g.fill(paths[1]);
+  const grain = Math.max(0, Math.min(1, Number(p.grain ?? 12) / 100));
+  if (grain) {
+    if (!mdPaperTile) {
+      mdPaperTile = fx7NewCanvas(128, 128);
+      const tg = mdPaperTile.getContext('2d'), image = tg.createImageData(128, 128);
+      image.data.set(mdPaper()); tg.putImageData(image, 0, 0);
+    }
+    g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = grain;
+    // Scale paper coordinates with the image, not the working resolution.
+    const scale = Math.min(W, H) / 512;
+    g.scale(scale, scale); g.fillStyle = g.createPattern(mdPaperTile, 'repeat');
+    g.fillRect(0, 0, W / scale, H / scale); g.restore();
+  }
+  const out = fx7NewCanvas(W, H), og = out.getContext('2d');
+  if (opacity < 1 || (p.blend && p.blend !== 'normal')) og.drawImage(src, 0, 0, W, H);
+  og.globalAlpha = opacity;
+  og.globalCompositeOperation = ({ multiply: 'multiply', screen: 'screen', overlay: 'overlay' })[p.blend] || 'source-over';
+  og.drawImage(poster, 0, 0); og.globalAlpha = 1; og.globalCompositeOperation = 'source-over';
+  if (p.showSource === 'yes') { og.globalAlpha = 0.35; og.drawImage(src, 0, 0, W, H); }
+  return out;
+}
 function svRender(src, W, H, p) {
   const base = fx7NewCanvas(W, H), bg2 = base.getContext('2d', { willReadFrequently: true });
   bg2.drawImage(src, 0, 0, W, H);
@@ -28616,6 +28725,7 @@ const RUN = {
     if (!a) return null;
     return fx7Canvas(a, (s, W2, H2) => lwRender(s, W2, H2, p, m ? fx7SrcCanvas(m) : null, bgCv));
   },
+  minimalDots: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => mdRender(s, W, H, n.params)) : null),
   spiderVerse: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => svRender(s, W, H, n.params)) : null),
   pcbEffect: (n, [a, m]) => {
     if (!a) return null;

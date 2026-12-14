@@ -47,6 +47,10 @@ jobs:
         run: node tests/halfmode-bands.test.mjs
       - name: HalfMode (painel compacto e inks)
         run: node tests/halfmode-panel.test.mjs
+      - name: Minimal Dots (geometry and native Canvas)
+        run: |
+          npm install --prefix /tmp/md-canvas @napi-rs/canvas@1.2.1 --no-audit --no-fund
+          MD_CANVAS_MODULE=/tmp/md-canvas/node_modules/@napi-rs/canvas/index.js node tests/minimal-dots.test.mjs
       - name: Topog
         run: node tests/topog.test.mjs
       - name: Glass fracture (mapa, deslocamento, freeze e blur)
