@@ -31,7 +31,7 @@ const secsChrome = noDef.params.filter(d => d.type === 'sec');
 ok(JSON.stringify(secsChrome.map(d => d.key)) === JSON.stringify(['secRefl', 'secMetal', 'secSurf', 'secColor', 'secBevel']),
   'Chrome: grupos na ordem Reflection, Metallic, Surface, Color, Bevel');
 ok(secsChrome.every(d => d.closed === true && !!d.tip), 'Chrome: grupos recolhidos por padrão e com dica, como no Sorted');
-ok(html.includes('if (p.type === \'sec\') { destino = buildSection(body, p).body; continue; }'),
+ok(html.includes('if (p.type === \'sec\') { if (!custom) destino = buildSection(body, p, n).body; continue; }'),
   'os grupos usam o buildSection compartilhado (nenhum sistema novo)');
 
 /* ---------- a causa raiz, corrigida ---------- */

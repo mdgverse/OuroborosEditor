@@ -1,0 +1,240 @@
+{
+  "baselineCommit": "a6f02f20b849fa0dc498387d4f7bda3904a59d0a",
+  "environment": "Node 22; Headless Chromium 158 / SwiftShader; 3 fresh pages per side; not physical Android",
+  "dirtyGraph": {
+    "before": [
+      {
+        "nodes": 100,
+        "links": 99,
+        "medianMs": 0.030016000000003373,
+        "p95Ms": 0.8182180000000017
+      },
+      {
+        "nodes": 1000,
+        "links": 999,
+        "medianMs": 1.088288999999989,
+        "p95Ms": 1.1348040000000026
+      },
+      {
+        "nodes": 5000,
+        "links": 4999,
+        "medianMs": 34.407624999999996,
+        "p95Ms": 44.50055800000007
+      }
+    ],
+    "after": [
+      {
+        "nodes": 100,
+        "links": 99,
+        "medianMs": 0.04813799999999446,
+        "p95Ms": 0.8483980000000031
+      },
+      {
+        "nodes": 1000,
+        "links": 999,
+        "medianMs": 0.385038999999999,
+        "p95Ms": 0.9669239999999988
+      },
+      {
+        "nodes": 5000,
+        "links": 4999,
+        "medianMs": 1.364806999999999,
+        "p95Ms": 1.718900000000005
+      }
+    ]
+  },
+  "browser": {
+    "before": {
+      "startupLoadMs": [
+        3446,
+        477,
+        576
+      ],
+      "createAll206Ms": [
+        211.9,
+        164.8,
+        156.9
+      ],
+      "menuMedianMs": [
+        3.3,
+        3.5,
+        3.5
+      ],
+      "togglePairMedianMs": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "togglePairMaxMs": [
+        8.3,
+        12.4,
+        1
+      ],
+      "previewTwoFramesMs": [
+        130.6,
+        461.5,
+        408.7
+      ],
+      "observedNodesAfterClear": [
+        222,
+        222,
+        222
+      ],
+      "observedNodesAfter500Churn": [
+        731,
+        731,
+        731
+      ],
+      "gpuFirstRun": {
+        "compileShader": {
+          "count": 228,
+          "ms": 0.6999999998370185
+        },
+        "linkProgram": {
+          "count": 114,
+          "ms": 0.8000000000465661
+        },
+        "texImage2D": {
+          "count": 15,
+          "ms": 0.6999999998370185
+        },
+        "drawArrays": {
+          "count": 25,
+          "ms": 0.20000000018626451
+        },
+        "readPixels": {
+          "count": 17,
+          "ms": 1753.6999999999534
+        }
+      },
+      "perNodeRenderMedianMs": {
+        "brightness": 8.5,
+        "brightnessCached100": 0.1,
+        "transform": 2.3,
+        "transformCached100": 0,
+        "minimalDots": 43.7,
+        "minimalDotsCached100": 0,
+        "spiderVerse": 35.9,
+        "spiderVerseCached100": 0,
+        "halfmode": 33.4,
+        "halfmodeCached100": 0,
+        "collage": 29.2,
+        "collageCached100": 0,
+        "blobTracker": 35.8,
+        "blobTrackerCached100": 0,
+        "paperTexture": 0.4,
+        "paperTextureCached100": 0,
+        "ascii": 34.3,
+        "asciiCached100": 0,
+        "distressor": 0.4,
+        "distressorCached100": 0,
+        "vandal": 13.5,
+        "vandalCached100": 0
+      }
+    },
+    "after": {
+      "startupLoadMs": [
+        3191,
+        443,
+        506
+      ],
+      "createAll206Ms": [
+        167.5,
+        185.2,
+        162.6
+      ],
+      "menuMedianMs": [
+        3.1,
+        3.2,
+        3.4
+      ],
+      "togglePairMedianMs": [
+        0,
+        0,
+        0
+      ],
+      "togglePairMaxMs": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "previewTwoFramesMs": [
+        125.4,
+        320.8,
+        268
+      ],
+      "observedNodesAfterClear": [
+        0,
+        0,
+        0
+      ],
+      "observedNodesAfter500Churn": [
+        0,
+        0,
+        0
+      ],
+      "gpuFirstRun": {
+        "compileShader": {
+          "count": 228,
+          "ms": 0.8000000000465661
+        },
+        "linkProgram": {
+          "count": 114,
+          "ms": 0.8999999999068677
+        },
+        "texImage2D": {
+          "count": 15,
+          "ms": 0.6000000003259629
+        },
+        "drawArrays": {
+          "count": 25,
+          "ms": 0.09999999986030161
+        },
+        "readPixels": {
+          "count": 17,
+          "ms": 1362
+        }
+      },
+      "perNodeRenderMedianMs": {
+        "brightness": 8.1,
+        "brightnessCached100": 0,
+        "transform": 5.3,
+        "transformCached100": 0.1,
+        "minimalDots": 38.8,
+        "minimalDotsCached100": 0,
+        "spiderVerse": 30.5,
+        "spiderVerseCached100": 0,
+        "halfmode": 35.9,
+        "halfmodeCached100": 0,
+        "collage": 25,
+        "collageCached100": 0,
+        "blobTracker": 35.3,
+        "blobTrackerCached100": 0,
+        "paperTexture": 0.5,
+        "paperTextureCached100": 0,
+        "ascii": 27.6,
+        "asciiCached100": 0,
+        "distressor": 0.5,
+        "distressorCached100": 0,
+        "vandal": 23.1,
+        "vandalCached100": 0
+      }
+    }
+  },
+  "checks": {
+    "all206ConstructAndRemove": true,
+    "all206ParamSignaturesMatchBaseline": true,
+    "all11RenderHashesMatchBaseline": true,
+    "legacyProjectLoad": true,
+    "saveLoad": true,
+    "controlsUndoRedo": true,
+    "uiDoesNotChangeProjectOrUndo": true,
+    "mobile": {
+      "coarse": true,
+      "headerHeight": 44,
+      "collapsed": "false",
+      "expandedAfterTap": "true"
+    },
+    "noEmptyGroups": true
+  }
+}

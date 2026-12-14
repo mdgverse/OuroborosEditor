@@ -21,7 +21,7 @@ const noRanges=context.render(src,16,8,{...ranges,asciiBand1Start:50,asciiBand1E
 assert.equal(noRanges.calls.filter(x=>x[0]==='text').length,0);
 const edgeRanges=context.render(src,16,8,{...ranges,asciiMode:'edge'});assert.equal(edgeRanges.calls.filter(x=>x[0]==='text').length,6);
 assert.match(html,/p\.asciiBands === 'ranges' \|\|/);
-assert.match(html,/group\('Adjustable tonal ranges'/);
+assert.match(html,/\[\"Tonal Ranges\", \"asciiBand1Start/);
 const mixed=context.render(src,16,8,{...base,asciiMix:0});assert(mixed.calls.some(x=>x[0]==='image'));
 // The node composes glyphs over the source in Keep original mode, retaining
 // transparent source pixels and partially transparent edges via source-atop.
@@ -67,7 +67,7 @@ pc.apply(n,'circuit');assert.equal(n.params.asciiMode,'edge');assert.equal(n.par
 pc.apply(n,'retro');assert.equal(n.params.asciiScan,55);assert.equal(n.params.asciiColor,'mono');
 for(const preset of ['heatmap','ember','phosphor','arcade','cyanotype','vaporwave','sunset','paperback']){pc.apply(n,preset);assert.equal(n.params.asciiColor,'gradient');assert.equal(n.params.asciiBands,'ranges');assert.equal(n.params.asciiBand1Start,0);assert.equal(n.params.asciiBand5End,100);assert.equal(new Set([n.params.asciiDark,n.params.asciiLow,n.params.asciiMid,n.params.asciiHigh,n.params.asciiLight]).size,5);assert.match(html,new RegExp(`\\['${preset}', 'Tone map ·`));}
 assert.match(html,/await astAddFiles\(files, folder\)/);
-assert.match(html,/group\('Characters and grid'/);assert.match(html,/group\('Enhanced colors'/);assert.match(html,/group\('Retro effects and mix'/);
+assert.match(html,/\["Characters and Grid", "asciiCustom/);assert.match(html,/\["Enhanced Colors", "asciiColor/);assert.match(html,/\["Retro Effects and Output", "asciiGlow/);
 
 for(const file of ['frames/corner-marks','frames/technical-frame','frames/square-tile','grids/cell-grid','grids/dot-grid','decorations/tonal-bars','decorations/pixel-cross','decorations/pixel-diagonal','frames/dotted-corners','frames/parallel-header','icons/angle-brackets','icons/diagonal-hatch','patterns/checker','patterns/halftone-dots','patterns/cross-grid','patterns/ascii-lines','glyphs/at-pixel','glyphs/period-pixel','glyphs/horizontal','glyphs/vertical','glyphs/asterisk','glyphs/hash','glyphs/slash','decorations/tonal-vertical','decorations/pixel-tonal-cell','glyphs/backslash','glyphs/forward-slash','decorations/pixel-color-cross','decorations/pixel-color-stair','decorations/pixel-color-bars','patterns/sparse-dots','patterns/medium-dots','patterns/dense-dots','patterns/inverse-dots']){const svg=fs.readFileSync(new URL(`../assets/ascii-shapes/${file}.svg`,import.meta.url),'utf8');assert.match(svg,/<svg\s/);assert.match(svg,/viewBox=/);assert.match(html,new RegExp(file));}
 console.log('ASCII optional renderer, tonal mapping, edge mode, mix, animation invalidation and bundled SVGs OK');

@@ -53,7 +53,7 @@ const chavesGrupos = CRT_GRUPOS.flatMap(g => g[1]);
 ok(JSON.stringify([...chavesGrupos].sort()) === JSON.stringify(defs.map(d => d.key).sort()), 'categorias cobrem todos os parâmetros exatamente uma vez');
 ok(JSON.stringify(CRT_GRUPOS.map(g => g[0])) === JSON.stringify(secs.map(d => d.key)), 'grupos do bloco puro batem com as seções do painel');
 ok(secs.length === 7 && secs.every(d => d.closed), 'todas as categorias nascem recolhidas (closed)');
-ok(/gravado === null && p\.closed/.test(html), 'buildSection respeita o padrão recolhido só na primeira abertura (depois vale a escolha do usuário)');
+ok(/marca\(state \? state\.get\(key\) !== false : true\)/.test(html), 'buildSection starts collapsed and remembers per-node session state');
 ok(JSON.stringify(Object.keys(CRT_NEUTRO).sort()) === JSON.stringify([...CRT_KEYS].sort()), 'todo parâmetro tem um valor neutro definido');
 
 console.log('CRT Screen · interruptores individuais');

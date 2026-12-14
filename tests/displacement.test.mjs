@@ -15,7 +15,7 @@ const extrai = (ini, fim) => {
 const def = extrai("  displacement: {\n    title:", "  pixelSort: {");
 const shader = extrai('  dispMap: `${FX4_COMMON}', '\n};\n\nfunction compileShader');
 const run = extrai('  displacement: (n, [a, b]) => {', '  pixelSort: (n, [a]) => {');
-const ctrl = extrai('function buildSection(body, p) {', 'function buildControls(n, body) {');
+const ctrl = extrai('function buildSection(body, p, n) {', 'function buildControls(n, body) {');
 
 console.log('Displacement v6 · mapas, vetor, borda e ruído');
 
@@ -129,15 +129,13 @@ console.log('Displacement v6 · mapas, vetor, borda e ruído');
 /* ---------------------------------------------------- 8. painel com seções recolhíveis */
 {
   ok(/const SEC   = \(key, label, tip, closed\)/.test(html), 'existe o tipo de parâmetro SEC');
-  ok(/if \(p\.type === 'sec'\) \{ destino = buildSection\(body, p\)\.body; continue; \}/.test(html),
-    'buildControls abre uma seção e joga os controles seguintes dentro dela');
+  ok(html.includes("if (p.type === 'sec') { if (!custom) destino = buildSection(body, p, n).body; continue; }"),
+    'buildControls routes grouped controls through the shared section');
   ok(/if \(el\) \{ el\.dataset\.pkey = p\.key; destino\.append\(el\); \}/.test(html), 'os controles entram na seção corrente');
-  ok(/b\.addEventListener\('click', e => \{[\s\S]{0,200}?marca\(fechada\);/.test(ctrl)
-    && /const marca = fechada => \{[\s\S]{0,160}?box\.classList\.toggle\('fold', fechada\);/.test(ctrl),
-    'clique no cabeçalho recolhe/expande');
-  ok(/localStorage\.setItem\(chave, fechada \? '1' : '0'\)/.test(ctrl), 'o estado da seção é lembrado');
+  ok(ctrl.includes("marca(closed);") && ctrl.includes("box.classList.toggle('is-folded', closed)"), 'header click folds/unfolds');
+  ok(ctrl.includes('state.set(key, closed)') && !ctrl.includes('localStorage'), 'state is per node/session, never persisted across loads');
   ok(/if \(p\.tip\) b\.title = p\.tip;/.test(ctrl), 'o cabeçalho mostra a ajuda no tooltip');
-  ok(/\.ctl-sec\.fold \.ctl-sec-b\{display:none\}/.test(html), 'CSS recolhe o corpo da seção');
+  ok(/\.ctl-sec\.is-folded>\.ctl-sec-b\{display:none\}/.test(html), 'CSS recolhe o corpo da seção');
   ok(/\.ctl-sec-h\{[^}]*cursor:pointer/.test(html), 'o cabeçalho parece clicável');
 }
 
