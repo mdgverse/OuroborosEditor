@@ -180,3 +180,29 @@ jobs:
         run: npm install --no-save --prefix /tmp/glsl @shaderfrog/glsl-parser
       - name: Sintaxe de todos os fragment shaders
         run: GLSL_PARSER=/tmp/glsl/node_modules/@shaderfrog/glsl-parser/index.js node tests/glsl-parse.test.mjs
+
+  bounds:
+    name: Expanded node controls (desktop and mobile bounds)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser dependencies (outside checkout)
+        run: |
+          npm install --prefix /tmp/editor-browser playwright-core@1.66.0 @sparticuz/chromium@158.0.1 --no-audit --no-fund
+          mkdir -p /tmp/editor-browser-libs
+          node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('/tmp/editor-browser-libs.tar',z.brotliDecompressSync(fs.readFileSync('/tmp/editor-browser/node_modules/@sparticuz/chromium/bin/al2023.tar.br')))"
+          tar -xf /tmp/editor-browser-libs.tar -C /tmp/editor-browser-libs
+      - name: Sweep all 206 nodes with every section expanded
+        env:
+          EDITOR_PLAYWRIGHT: /tmp/editor-browser/node_modules/playwright-core
+          EDITOR_CHROMIUM: /tmp/editor-browser/node_modules/@sparticuz/chromium/build/index.js
+          LD_LIBRARY_PATH: /tmp/editor-browser-libs/lib
+        run: |
+          python3 -m http.server 8932 --bind 0.0.0.0 > /tmp/editor-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID"' EXIT
+          node scripts/check-node-bounds.cjs > /tmp/node-bounds.json
+          node -e "const r=require('/tmp/node-bounds.json');for(const p of r)console.log(p.layout,p.types.length+' nodes',p.failures.length+' overflow failures',p.errors.length+' page errors');"

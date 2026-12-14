@@ -124,13 +124,16 @@
 .lyr-group-head{display:flex;align-items:center;gap:4px;padding:2px 4px;border-radius:4px;background:var(--panel2);border:1px solid var(--line3)}
 .lyr-gname{flex:1;min-width:0;font-size:11px;font-weight:600;color:var(--text-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
 .lyr-gfold{width:20px;padding:0}
-.ctl-sec{margin:7px 0 3px;border-top:1px solid var(--line2);padding-top:5px}
+.ctl-sec{min-width:0;max-width:100%;margin:7px 0 3px;border-top:1px solid var(--line2);padding-top:5px}
 .ctl-sec-h{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text-strong);font:600 10.5px/1.5 ui-sans-serif,system-ui,sans-serif;letter-spacing:.045em;text-transform:uppercase;opacity:.82;cursor:pointer;padding:6px 3px;min-height:32px;touch-action:manipulation;white-space:normal;overflow-wrap:anywhere}
 .ctl-sec-h:hover{opacity:1}
 .ctl-sec-h:focus-visible{outline:2px solid var(--text-strong);outline-offset:1px}
 @media(pointer:coarse){.ctl-sec-h{min-height:44px}}
 .ctl-sec.is-folded>.ctl-sec-b{display:none}
-.ctl-sec-b{display:grid;gap:4px;padding-top:3px}
+/* Same vertical flex layout as the original nbody: grid auto tracks expanded
+   to long nowrap status text, pushing whole controls past the node edge. */
+.ctl-sec-b{display:flex;flex-direction:column;min-width:0;max-width:100%;gap:4px;padding-top:3px}
+.ctl-sec-b>*{min-width:0;max-width:100%}
 .crt-param{display:flex;gap:5px;align-items:flex-start}
 .crt-param>.crt-ctl{flex:1;min-width:0}
 .crt-param.off>.crt-ctl{opacity:.48}
@@ -622,7 +625,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
 
 /* Versão do editor — o arquivo VERSION na raiz é a fonte da verdade
    (o build do APK usa o mesmo número no versionName e falha se divergir). */
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.41.1';
 /* tooltip do botão da marca: só o nome do produto (a versão é metadado, não entra na marca) */
 {
   const marca = document.getElementById('brandBtn');
