@@ -492,6 +492,7 @@ body.it-mode.it-tracing path.link.trace-on{stroke:#ffd166;stroke-width:4;opacity
       <div class="phead"><span class="ptitle">Preview</span><button class="pfold" id="btnPanelFold" title="Collapse preview">›</button></div>
       <div class="pbody" id="pbody">
         <canvas id="gl"></canvas>
+        <button class="tbtn" style="position:absolute;top:8px;left:8px;z-index:8;min-height:32px" id="btnCompositionGrid" title="Composition guides and optional snapping">Grid</button>
         <div id="pmsg"></div>
       </div>
       <div class="pfoot">
@@ -30137,6 +30138,7 @@ function drawPreview(res, cheio) {          // 2.9.25: cheio = Output in full sc
   gl.viewport(0, 0, W, H);
   gl.clearColor(0.09, 0.09, 0.09, 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
+  cgDraw(res,cheio);
   if (!res) return;
   const s = Math.min(W / res.w, H / res.h) * (cheio ? 1 : pv.zoom);
   const dw = res.w * s, dh = res.h * s;
@@ -31807,6 +31809,119 @@ function updateXformOverlay(res) {
     xfLockBtn._node = pn.id;
   }
 }
+/* COMPOSITION_GRID_PURE_START */
+const CG_TYPES = ['Columns','Modular','Concentric','Radial','Rectangle Armature','Golden Frames','Bento','Hierarchical','Rule of Fifths','Ratio Frame',"Villard's Diagram",'Dot Grid','Isometric','Triangular','Hexagonal','Diagonal'];
+function cgNormalize(raw = {}) {
+  if (!raw || typeof raw !== 'object') raw = {};
+  const num = (k, d, lo, hi) => Number.isFinite(Number(raw[k])) ? Math.max(lo, Math.min(hi, Number(raw[k]))) : d;
+  return { visible: raw.visible === true, snap: raw.snap === true,
+    type: CG_TYPES.includes(raw.type) ? raw.type : 'Modular',
+    columns: Math.round(num('columns',8,1,64)), rows: Math.round(num('rows',6,1,64)),
+    margin: num('margin',50,0,2000), gutter: num('gutter',23,0,1000),
+    spacing: num('spacing',24,4,1000), frames: Math.round(num('frames',6,1,32)),
+    tolerance: num('tolerance',8,1,32), opacity: num('opacity',45,5,100) };
+}
+function cgGeometry(W,H,raw) {
+  const p = cgNormalize(raw), lines = [], dots = [];
+  const m = Math.min(p.margin * 4/3, Math.min(W,H)*0.45), x0=m,y0=m,x1=W-m,y1=H-m,w=x1-x0,h=y1-y0;
+  // Clip the snap geometry itself as well as the drawing: invisible extensions
+  // of diagonal/radial guides must never attract objects outside the artboard.
+  const line=(a,b,c,d)=>{
+    if(lines.length>=4096)return;
+    const dx=c-a,dy=d-b;let lo=0,hi=1;
+    for(const [v,q] of [[-dx,a-x0],[dx,x1-a],[-dy,b-y0],[dy,y1-b]]){
+      if(Math.abs(v)<1e-12){if(q<0)return;continue;}
+      const t=q/v;if(v<0)lo=Math.max(lo,t);else hi=Math.min(hi,t);if(lo>hi)return;
+    }
+    lines.push([a+lo*dx,b+lo*dy,a+hi*dx,b+hi*dy]);
+  };
+  const rect=(x,y,ww,hh)=>{line(x,y,x+ww,y);line(x+ww,y,x+ww,y+hh);line(x+ww,y+hh,x,y+hh);line(x,y+hh,x,y);};
+  const axis=(start,len,count,gap,vertical)=>{
+    const g=Math.min(gap*4/3,len/count*.9),cell=(len-(count-1)*g)/count;
+    for(let i=0;i<count;i++)for(const v of [start+i*(cell+g),start+i*(cell+g)+cell])vertical?line(v,y0,v,y1):line(x0,v,x1,v);
+  };
+  const t=p.type,cx=W/2,cy=H/2;
+  if(t==='Columns'||t==='Modular'||t==='Rule of Fifths'){
+    axis(x0,w,t==='Rule of Fifths'?5:p.columns,t==='Rule of Fifths'?0:p.gutter,true);
+    if(t!=='Columns')axis(y0,h,t==='Rule of Fifths'?5:p.rows,t==='Rule of Fifths'?0:p.gutter,false);
+    rect(x0,y0,w,h);
+  }else if(t==='Radial'||t==='Concentric'){
+    if(t==='Radial'){for(let i=0;i<p.columns;i++){const a=i*Math.PI*2/p.columns;line(cx,cy,cx+Math.cos(a)*w,cy+Math.sin(a)*h);}}
+    else for(let i=1;i<=p.frames;i++){const r=Math.min(w,h)/2*i/p.frames;for(let j=0;j<96;j++){const a=j*Math.PI/48,b=(j+1)*Math.PI/48;line(cx+r*Math.cos(a),cy+r*Math.sin(a),cx+r*Math.cos(b),cy+r*Math.sin(b));}}
+  }else if(t==='Golden Frames'||t==='Ratio Frame'){
+    for(let i=0;i<(t==='Ratio Frame'?1:p.frames);i++){const k=Math.pow(1/1.61803398875,i);rect(cx-w*k/2,cy-h*k/2,w*k,h*k);}
+  }else if(t==='Rectangle Armature'||t==="Villard's Diagram"){
+    rect(x0,y0,w,h);line(x0,y0,x1,y1);line(x0,y1,x1,y0);
+    for(const [x,y] of [[cx,y0],[cx,y1],[x0,cy],[x1,cy]]){line(x,y,x0,y0);line(x,y,x1,y0);line(x,y,x0,y1);line(x,y,x1,y1);}
+  }else if(t==='Bento'||t==='Hierarchical'){
+    rect(x0,y0,w,h);line(cx,y0,cx,y1);line(x0,cy,x1,cy);
+    if(t==='Bento'){line(x0,y0+h/4,cx,y0+h/4);line(cx,y0+h*.75,x1,y0+h*.75);}
+    else for(let i=1;i<=p.rows;i++){const y=y1-h*Math.pow(.65,i);line(x0,y,x1,y);}
+  }else{
+    // Bounded decorative guide families; steps adapt only beyond the guide budget.
+    const step=Math.max(p.spacing*4/3,Math.sqrt(w*h/1200));
+    if(t==='Dot Grid'){for(let y=y0;y<=y1;y+=step)for(let x=x0;x<=x1;x+=step)if(dots.length<4096)dots.push([x,y]);}
+    else if(t==='Hexagonal'){
+      const r=step/2;for(let y=y0,row=0;y<=y1;y+=r*Math.sqrt(3),row++)for(let x=x0+(row%2)*1.5*r;x<=x1;x+=3*r)for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;line(x+r*Math.cos(a),y+r*Math.sin(a),x+r*Math.cos(b),y+r*Math.sin(b));}
+    }else{
+      const slope=t==='Diagonal'?1:Math.sqrt(3);
+      for(let x=x0-h/slope;x<=x1+h/slope;x+=step){line(x,y0,x+h/slope,y1);if(t!=='Diagonal')line(x,y0,x-h/slope,y1);}
+      if(t==='Triangular')for(let y=y0;y<=y1;y+=step*Math.sqrt(3)/2)line(x0,y,x1,y);
+    }
+  }
+  return {lines,dots,bounds:[x0,y0,x1,y1]};
+}
+function cgSnapPoint(x,y,geo,tolerance) {
+  let bx=x,by=y,dx=tolerance,dy=tolerance,best=tolerance*tolerance,projection=null;
+  for(const [ax,ay,bx1,by1] of geo.lines){
+    if(Math.abs(ax-bx1)<1e-8&&y>=Math.min(ay,by1)-tolerance&&y<=Math.max(ay,by1)+tolerance){const d=Math.abs(x-ax);if(d<=dx){dx=d;bx=ax;}}
+    else if(Math.abs(ay-by1)<1e-8&&x>=Math.min(ax,bx1)-tolerance&&x<=Math.max(ax,bx1)+tolerance){const d=Math.abs(y-ay);if(d<=dy){dy=d;by=ay;}}
+    else {const vx=bx1-ax,vy=by1-ay,k=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),px=ax+k*vx,py=ay+k*vy,d=(x-px)**2+(y-py)**2;if(d<=best){best=d;projection=[px,py];}}
+  }
+  for(const p of geo.dots){const d=(x-p[0])**2+(y-p[1])**2;if(d<=best){best=d;projection=p;}}
+  if(bx!==x||by!==y)return [bx,by];
+  return projection||[x,y];
+}
+/* COMPOSITION_GRID_PURE_END */
+let compositionGrid = cgNormalize(), cgOverlay=null, cgPanel=null, cgLastRes=null, cgCache=null;
+function cgGetGeometry(W,H){const key=JSON.stringify([W,H,compositionGrid]);if(!cgCache||cgCache.key!==key)cgCache={key,geo:cgGeometry(W,H,compositionGrid)};return cgCache.geo;}
+function cgDraw(res,full=false){
+  cgLastRes=res;
+  if(!cgOverlay){cgOverlay=document.createElement('canvas');cgOverlay.className='composition-grid';cgOverlay.style.cssText='position:absolute;pointer-events:none;z-index:4';glCanvas.parentElement.append(cgOverlay);}
+  cgOverlay.style.display=res&&compositionGrid.visible&&!full?'':'none';if(!res||!compositionGrid.visible||full)return;
+  const cv=glCanvas.getBoundingClientRect(),par=glCanvas.parentElement.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  Object.assign(cgOverlay.style,{left:(cv.left-par.left)+'px',top:(cv.top-par.top)+'px',width:cv.width+'px',height:cv.height+'px'});
+  cgOverlay.width=Math.max(1,Math.round(cv.width*dpr));cgOverlay.height=Math.max(1,Math.round(cv.height*dpr));
+  const W=res.fw||res.w,H=res.fh||res.h,s=Math.min(cv.width/W,cv.height/H)*pv.zoom,g=cgOverlay.getContext('2d');
+  g.scale(dpr,dpr);g.translate(cv.width/2+pv.panX-W*s/2,cv.height/2+pv.panY-H*s/2);g.scale(s,s);
+  g.beginPath();g.rect(0,0,W,H);g.clip();g.strokeStyle='#65E9FF';g.fillStyle='#65E9FF';g.globalAlpha=compositionGrid.opacity/100;g.lineWidth=1/s;
+  const geo=cgGetGeometry(W,H);g.beginPath();for(const [x,y,a,b]of geo.lines){g.moveTo(x,y);g.lineTo(a,b);}g.stroke();
+  for(const [x,y]of geo.dots){g.beginPath();g.arc(x,y,1.2/s,0,Math.PI*2);g.fill();}
+}
+function cgSnapScreen(x,y,g){
+  if(!compositionGrid.visible||!compositionGrid.snap||!cgLastRes)return [x,y];
+  const W=cgLastRes.fw||cgLastRes.w,H=cgLastRes.fh||cgLastRes.h,sx=g.dwc/W,sy=g.dhc/H;
+  const result=cgSnapPoint((x-g.ox)/sx,(y-g.oy)/sy,cgGetGeometry(W,H),compositionGrid.tolerance/Math.max(sx,sy));
+  return [g.ox+result[0]*sx,g.oy+result[1]*sy];
+}
+function cgOpen(){
+  if(cgPanel){cgPanel.remove();cgPanel=null;return;}
+  const panel=E('div','composition-grid-panel');cgPanel=panel;
+  panel.style.cssText='position:fixed;right:12px;top:76px;z-index:10040;width:min(310px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:var(--panel);border:1px solid var(--line3);border-radius:8px;padding:12px;display:grid;gap:8px';
+  const title=E('strong','','Composition Grid'),close=E('button','stk-btn','Close');close.onclick=()=>{panel.remove();cgPanel=null;};panel.append(title,close);
+  const change=(key,v)=>{compositionGrid=cgNormalize({...compositionGrid,[key]:v});cgDraw(cgLastRes,verSaidaOn);commit();};
+  for(const [key,label]of [['visible','Show grid'],['snap','Snap to guides (added)']]){const row=E('label','',label+' '),input=document.createElement('input');input.type='checkbox';input.checked=compositionGrid[key];input.onchange=()=>change(key,input.checked);row.append(input);panel.append(row);}
+  const row=E('label','','Grid '),select=document.createElement('select');select.className='psel';for(const name of CG_TYPES){const o=document.createElement('option');o.value=name;o.textContent=name;select.append(o);}select.value=compositionGrid.type;select.onchange=()=>{change('type',select.value);syncFields();};row.append(select);panel.append(row);
+  const fields=[];
+  const syncFields=()=>{for(const [key,row] of fields){const types={columns:['Columns','Modular','Radial'],rows:['Modular','Hierarchical'],gutter:['Columns','Modular'],frames:['Golden Frames','Concentric'],spacing:['Dot Grid','Isometric','Triangular','Hexagonal','Diagonal']}[key];row.hidden=!!types&&!types.includes(compositionGrid.type);}};
+  for(const [key,label,min,max] of [['columns','Columns / Radial spokes',1,64],['rows','Rows',1,64],['margin','Margin (pt)',0,2000],['gutter','Gutter (pt)',0,1000],['spacing','Spacing (pt)',4,1000],['frames','Frames / Rings',1,32],['tolerance','Snap distance (screen px, added)',1,32],['opacity','Guide opacity (%, added)',5,100]]){
+    const row=E('label','',label),input=document.createElement('input');input.type='number';input.min=min;input.max=max;input.value=compositionGrid[key];input.style.cssText='width:100%;min-height:32px';input.onchange=()=>{change(key,Number(input.value));input.value=compositionGrid[key];};row.append(input);panel.append(row);fields.push([key,row]);
+  }
+  syncFields();
+  panel.append(E('small','','Guides only — not exported. Move an element with its Preview frame to snap its anchor. Columns/Rows apply to Modular; other types use Spacing or Frames. 1 pt = 4/3 document pixels. Preset geometry beyond Modular/Columns is approximate.'));
+  document.body.append(panel);
+}
+
 function onXfDown(e) {
   const g = xfFrame._geo;
   if (!g || e.button > 0) return;
@@ -31847,13 +31962,15 @@ function onXfMove(e) {
   const node = g.mode === 'node';
   const clampLoc = v => Math.min(12000, Math.max(-12000, v));
   if (d.mode === 'move') {
+    const anchorX=(node?g.cx:g.px)+(e.clientX-d.sx),anchorY=(node?g.cy:g.py)+(e.clientY-d.sy);
+    const snapped=cgSnapScreen(anchorX,anchorY,g),dx=snapped[0]-anchorX,dy=snapped[1]-anchorY;
     if (node) {
-      xfTfSet(d.pn, 'loc.x', clampLoc(d.tf0.lx + (e.clientX - d.sx) / (g.s * (g.tfKx || 1))));
-      xfTfSet(d.pn, 'loc.y', clampLoc(d.tf0.ly - (e.clientY - d.sy) / (g.s * (g.tfKy || 1))));
+      xfTfSet(d.pn, 'loc.x', clampLoc(d.tf0.lx + (e.clientX - d.sx + dx) / (g.s * (g.tfKx || 1))));
+      xfTfSet(d.pn, 'loc.y', clampLoc(d.tf0.ly - (e.clientY - d.sy + dy) / (g.s * (g.tfKy || 1))));
     } else {
-      P.x = Math.min(300, Math.max(-200, d.x0 + (e.clientX - d.sx) / g.dwc * 100));
-      P.y = Math.min(300, Math.max(-200, d.y0 + (e.clientY - d.sy) / g.dhc * 100));
-      layerSnap(P, g);
+      P.x = Math.min(300, Math.max(-200, d.x0 + (e.clientX - d.sx + dx) / g.dwc * 100));
+      P.y = Math.min(300, Math.max(-200, d.y0 + (e.clientY - d.sy + dy) / g.dhc * 100));
+      if(!compositionGrid.visible||!compositionGrid.snap)layerSnap(P, g);
     }
   } else if (d.mode === 'scale') {
     // pointer in the anchor's frame, on the (rotated) axes of the element
@@ -37616,6 +37733,7 @@ function abDobraAtual() {
   const ent = abAtivo(); if (!ent) return;
   const nos = [...nodes.values()].map(n => ({ id: n.id, type: n.type, x: Math.round(n.x), y: Math.round(n.y), params: n.params, imgId: n.imgId, collapsed: !!n.collapsed, tf: n.tf, animOpen: !!n.animOpen }));
   ent.graph = {
+    compositionGrid: { ...compositionGrid },
     wireCurve: { ...WIRE_CURVE }, nodes: nos, links: links,
     zipTies: zipTies.map(t => ({ id: t.id, x: t.x, y: t.y, keys: t.keys.slice() })),
     previewId: previewId, tl: tlSerialize(),
@@ -37635,7 +37753,7 @@ function abCarregaDe(data, semImagens) {
     const ent = abAtivo();
     if (ent && ent.graph) restoreGraph(JSON.parse(JSON.stringify(ent.graph)));
   } else {
-    const grafo = data ? { nodes: data.nodes || [], links: data.links || [], zipTies: data.zipTies, previewId: data.previewId, tl: data.tl, groups: data.groups, wireCurve: data.wireCurve } : null;
+    const grafo = data ? { nodes: data.nodes || [], links: data.links || [], zipTies: data.zipTies, previewId: data.previewId, tl: data.tl, groups: data.groups, wireCurve: data.wireCurve, compositionGrid: data.compositionGrid } : null;
     AB = abDeLegado(grafo ? JSON.parse(JSON.stringify(grafo)) : null);
   }
   abRenderBar();
@@ -38057,6 +38175,7 @@ function serialize() {
   if (AB) abDobraAtual();
   return JSON.stringify({
     v: 1,
+    compositionGrid: { ...compositionGrid },
     wireCurve: { ...WIRE_CURVE },
     nodes: [...nodes.values()].map(n => ({ id: n.id, type: n.type, x: Math.round(n.x), y: Math.round(n.y), params: n.params, imgId: n.imgId, collapsed: !!n.collapsed, tf: n.tf, animOpen: !!n.animOpen, bypass: !!n.bypass })),
     links,
@@ -38135,6 +38254,9 @@ function bypassShapeHalftone(data, rawLinks) {
 }
 
 function restoreGraph(data) {
+  compositionGrid=cgNormalize(data.compositionGrid);cgCache=null;
+  cgDraw(null);
+  if(cgPanel){cgPanel.remove();cgPanel=null;}
   if (data.wireCurve && WIRE_MODES.includes(data.wireCurve.mode)) {
     WIRE_CURVE = { mode: data.wireCurve.mode, tension: Math.max(0, Math.min(100, Number(data.wireCurve.tension) || 0)) };
     try { localStorage.setItem(WIRE_CURVE_KEY, JSON.stringify(WIRE_CURVE)); } catch (_) {}
@@ -44881,6 +45003,7 @@ function itInit() {
   try { pref = localStorage.getItem('ouroboros:ui-mode') || 'nodes'; } catch (_) {}
   itSetMode(pref === 'tools' ? 'tools' : 'nodes', true);
 }
+document.getElementById('btnCompositionGrid').addEventListener('click',cgOpen);
 itInit();
 
 

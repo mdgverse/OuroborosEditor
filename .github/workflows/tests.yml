@@ -47,6 +47,8 @@ jobs:
         run: node tests/halfmode-bands.test.mjs
       - name: HalfMode (painel compacto e inks)
         run: node tests/halfmode-panel.test.mjs
+      - name: Composition grid geometry and snapping
+        run: node tests/composition-grid.test.mjs
       - name: Registry-wide parameter sections (contracts and shared UI)
         run: node tests/node-sections.test.mjs
       - name: Dirty graph traversal (semantics and performance)
