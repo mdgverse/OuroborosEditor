@@ -47,6 +47,8 @@ jobs:
         run: node tests/halfmode-bands.test.mjs
       - name: HalfMode (painel compacto e inks)
         run: node tests/halfmode-panel.test.mjs
+      - name: Sticker workshop contracts and geometry
+        run: node tests/sticker-workshop.test.mjs
       - name: Composition grid geometry and snapping
         run: node tests/composition-grid.test.mjs
       - name: Registry-wide parameter sections (contracts and shared UI)
@@ -197,7 +199,7 @@ jobs:
           mkdir -p /tmp/editor-browser-libs
           node -e "const fs=require('fs'),z=require('zlib');fs.writeFileSync('/tmp/editor-browser-libs.tar',z.brotliDecompressSync(fs.readFileSync('/tmp/editor-browser/node_modules/@sparticuz/chromium/bin/al2023.tar.br')))"
           tar -xf /tmp/editor-browser-libs.tar -C /tmp/editor-browser-libs
-      - name: Sweep all 206 nodes with every section expanded
+      - name: Sweep all nodes with every section expanded
         env:
           EDITOR_PLAYWRIGHT: /tmp/editor-browser/node_modules/playwright-core
           EDITOR_CHROMIUM: /tmp/editor-browser/node_modules/@sparticuz/chromium/build/index.js
@@ -208,3 +210,9 @@ jobs:
           trap 'kill "$SERVER_PID"' EXIT
           node scripts/check-node-bounds.cjs > /tmp/node-bounds.json
           node -e "const r=require('/tmp/node-bounds.json');for(const p of r)console.log(p.layout,p.types.length+' nodes',p.failures.length+' overflow failures',p.errors.length+' page errors');"
+      - name: Sticker workshop native PNG and interaction checks
+        env:
+          EDITOR_PLAYWRIGHT: /tmp/editor-browser/node_modules/playwright-core
+          EDITOR_CHROMIUM: /tmp/editor-browser/node_modules/@sparticuz/chromium/build/index.js
+          LD_LIBRARY_PATH: /tmp/editor-browser-libs/lib
+        run: node scripts/check-sticker-workshop.cjs
