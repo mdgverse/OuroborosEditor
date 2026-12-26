@@ -162,6 +162,9 @@ body.mobile #rpPresets{height:150px}
 body.mobile .lyr-edit{width:28px;height:26px;font-size:14px;line-height:24px}
 .lyr-name:focus-visible{outline:1px solid var(--accent);outline-offset:1px;border-radius:3px}
 .lyr-edit:focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+
+/* Sticker workshop: reuse compact editor controls, single movable sidebar. */
+.st-controls,.st-home{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}.st-controls small{font-size:10px;color:var(--text-muted);line-height:1.4;overflow-wrap:anywhere}.st-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.st-bar strong{flex:1}.st-bar .stk-btn{height:auto;min-height:26px;white-space:normal}.st-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.st-tabs .stk-btn{min-width:0;height:26px;overflow:hidden;text-overflow:ellipsis}.st-tabs [aria-selected=true]{border-color:var(--brand2);color:var(--text-strong);background:var(--accent)}.st-tabpage{display:flex;flex-direction:column;gap:5px;min-width:0}.st-tabpage[hidden]{display:none}.st-tabpage>input[type=file]{width:100%;min-width:0;font-size:10px}.st-sidebar{position:fixed;left:8px;top:110px;bottom:65px;width:min(340px,calc(100vw - 16px));padding:12px;box-sizing:border-box;z-index:10030;overflow:auto;background:var(--panel);border:1px solid var(--line3);border-radius:8px;box-shadow:0 8px 30px #0008;display:flex;flex-direction:column;gap:10px}@media(max-width:700px){.st-sidebar{left:auto;right:8px;top:60px}}.st-sidebar .ctrl{height:28px;flex:none}.st-sidebar .psel{height:28px}.st-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;touch-action:none}.st-overlay [data-handle]{touch-action:none}@media(pointer:coarse){.st-tabs .stk-btn,.st-bar .stk-btn{min-height:36px}}
 </style>
 <style id="ee-mobile-css">/* =========================================================
    CAMADA MOBILE (Android · Realme Note 70 · 720×1600, 6, 74")
@@ -4742,6 +4745,38 @@ const NODE_TYPES = {
     title: 'Mask (brush)', cat: 'mask', inputs: ['Original', 'Effect', 'Mask'], preferIn: 1, multi: [1],
     params: [{ type: 'paint', key: 'maskId', label: 'Mask', def: 0 }, ENUM('invert', 'Invert', [['no', 'No'], ['yes', 'Yes']], 'no')],
   },
+  stickerWorkshop: {
+    title: 'sticker', cat: 'compose', inputs: ['Imagem'],
+    kw: 'sticker adesivo oficina holographic holografico glitter die cut peel tear papel vinil lasso',
+    params: [
+      {type:'sec',key:'stImage',label:'Imagem'},
+      ENUM('cut','Remover fundo', [['edge','Cor conectada às bordas'],['alpha','Preservar alfa original']], 'edge'),
+      NUM('tolerance','Tolerância do fundo',0,100,18),NUM('softness','Suavização da borda (%)',0,3,.3,.1),
+      NUM('artScale','Escala da arte (%)',10,200,90),NUM('artRotation','Rotação da arte',-180,180,0),
+      ENUM('flip','Espelhar', [['none','Não'],['x','Horizontal'],['y','Vertical']], 'none'),
+      {type:'sec',key:'stShape',label:'Forma'},
+      NUM('border','Borda (% lado menor)',0,15,3,.1),COL('borderColor','Cor da borda','#ffffff'),
+      NUM('rounding','Arredondamento (%)',0,3,.3,.1),NUM('edgeSmooth','Suavização do contorno (%)',0,2,.15,.05),
+      ENUM('shadow','Sombra projetada',[['yes','Sim'],['no','Não']],'yes'),NUM('shadowOffset','Distância da sombra (%)',0,15,2,.1),NUM('shadowBlur','Blur da sombra (%)',0,10,1.5,.1),NUM('shadowOpacity','Opacidade da sombra',0,100,30),
+      ENUM('exportShadow','Incluir sombra no PNG',[['yes','Sim'],['no','Não']],'yes'),
+      {type:'sec',key:'stMaterial',label:'Material'},
+      ENUM('base','Base',[['matte','Branco fosco'],['vinyl','Vinil brilhante'],['clear','Transparente']],'matte'),COL('baseColor','Cor da base','#ffffff'),
+      ENUM('map','Mapa',[['none','Nenhum'],['holo','Holográfico'],['glitter','Glitter'],['metal','Metálico'],['matte','Fosco']],'holo'),
+      NUM('mapIntensity','Intensidade do mapa',0,100,35),NUM('patternScale','Escala do padrão',1,100,25),NUM('detail','Detalhe / reflexo',0,100,25),
+      ENUM('selectionMode','Combinação',[['replace','Substituir'],['add','Adicionar'],['subtract','Subtrair']],'replace'),NUM('feather','Feather da seleção (%)',0,5,0,.1),ENUM('invertSelection','Inverter seleção',[['no','Não'],['yes','Sim']],'no'),
+      {type:'data',key:'selection',def:[],hidden:true},
+      {type:'sec',key:'stFold',label:'Dobras'},
+      ENUM('fold','Modo da dobra',[['none','Sem dobra'],['tilt','Inclinar (2D)'],['fold','Dobrar (2D)']],'none'),
+      ENUM('corner','Canto',[['tr','Superior direito'],['tl','Superior esquerdo'],['br','Inferior direito'],['bl','Inferior esquerdo']],'tr'),
+      NUM('foldSize','Tamanho da dobra (%)',2,45,22),NUM('foldAngle','Ângulo do vinco',15,75,45),NUM('curvature','Curvatura',0,100,30),COL('backColor','Verso opaco','#eee9dc'),
+      {type:'sec',key:'stTear',label:'Rasgos'},
+      ENUM('tear','Rasgo',[['none','Sem rasgo'],['top','Superior'],['right','Direita'],['bottom','Inferior'],['left','Esquerda']],'none'),
+      NUM('tearPosition','Posição do rasgo (%)',5,95,50),NUM('tearDepth','Profundidade (%)',0,30,10),NUM('tearWidth','Largura (%)',2,60,18),NUM('fiber','Irregularidade da fibra',0,100,55),NUM('seed','Semente do papel',1,9999,42),
+      {type:'sec',key:'stLight',label:'Luz'},
+      NUM('lightX','Luz X (%)',-50,150,20),NUM('lightY','Luz Y (%)',-50,150,15),NUM('lightIntensity','Intensidade da luz',0,200,100),NUM('temperature','Temperatura (fria → quente)',-100,100,0),
+      ENUM('exportScale','Resolução do PNG',[['1','Original (1x)'],['2','Ampliada (2x)']],'1'),
+    ],
+  },
   layers: {
     title: 'Layers (position)', cat: 'compose',
     kw: 'layers position posicao posição camadas layer comp layercomp pilha stack compositor compositing composite photoshop after effects aftereffects grupo group folder agrupar blend opacity opacity mascara mask matte clipping clip',
@@ -5064,6 +5099,7 @@ const NODE_CONTROL_LAYOUT = {
   foldedPaper: [],
   scribble: [["Strokes", "density length width flow angle jitter"], ["Distortion", "textureBlur displace smear"], ["Layer and Palette", "layer blend border palette dither paper ink"], ["Output and Seed", "seed mix"]],
   shapeGrid: [["Grid", "scale"], ["Palette and Output", "colorA colorB colorC colorD mix"]],
+  stickerWorkshop: [["Imagem", "cut tolerance softness artScale artRotation flip"], ["Forma", "border borderColor rounding edgeSmooth shadow shadowOffset shadowBlur shadowOpacity exportShadow"], ["Material", "base baseColor map mapIntensity patternScale detail selectionMode feather invertSelection selection"], ["Dobras", "fold corner foldSize foldAngle curvature backColor"], ["Rasgos", "tear tearPosition tearDepth tearWidth fiber seed"], ["Luz", "lightX lightY lightIntensity temperature exportScale"]],
   cutSubject: [],
   effectStack: [["Effects", "stack"]],
   maskBlend: [["Painted Mask", "maskId invert"]],
@@ -29706,6 +29742,7 @@ const RUN = {
   photoScanSmudge: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => fx38PhotoScan(s, W, H, { ...FX38_DEFAULTS.photoScanSmudge, ...n.params })) : null),
   foldedPaper: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => fx38FoldedPaper(s, W, H, { ...FX38_DEFAULTS.foldedPaper, ...n.params })) : null),
   scribble: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => fx38Scribble(s, W, H, { ...FX38_DEFAULTS.scribble, ...n.params })) : null),
+  stickerWorkshop: (n, [a]) => stRun(n, a),
   cutSubject: (n, [a]) => fx42CutRun(n, a),
   shapeGrid: (n, [a]) => (a ? fx7Canvas(a, (s, W, H) => fx38ShapeGrid(s, W, H, { ...FX38_DEFAULTS.shapeGrid, ...n.params })) : null),
   effectStack: (n, [a]) => stackRun(n, a),
@@ -30139,6 +30176,7 @@ function drawPreview(res, cheio) {          // 2.9.25: cheio = Output in full sc
   gl.clearColor(0.09, 0.09, 0.09, 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
   cgDraw(res,cheio);
+  stDrawOverlay(res,cheio);
   if (!res) return;
   const s = Math.min(W / res.w, H / res.h) * (cheio ? 1 : pv.zoom);
   const dw = res.w * s, dh = res.h * s;
@@ -31758,6 +31796,7 @@ function layerSnap(P, g) {
 }
 function updateXformOverlay(res) {
   const pn = previewNode();
+  if(pn && pn.type==='stickerWorkshop' && stSession && stSession.id===pn.id && stSession.tool!=='off'){if(xfOv)xfOv.style.display='none';return;}
   if (pn && pn.type === 'vandal' && pn.id === previewId && pn.params.vandalMode !== 'classic') { if (xfOv) xfOv.style.display='none'; return; }
   const sel = pn && pn.type === 'layers' && pn.id === previewId && pn.ui.layerSel != null ? pn.ui.layerSel : null;
   const L = sel != null ? linkTo(pn.id, sel) : null;
@@ -31809,6 +31848,291 @@ function updateXformOverlay(res) {
     xfLockBtn._node = pn.id;
   }
 }
+/* STICKER_PURE_START — deterministic CPU helpers, no source mutation. */
+function stClamp(v,a,b){return Math.min(b,Math.max(a,v));}
+function stNoise(x,y,seed){const n=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return n-Math.floor(n);}
+function stCutAlpha(data,W,H,tolerance){
+  // Edge-connected colour key, NOT semantic/AI segmentation. Enclosed similar
+  // colours are preserved. Existing alpha is never made more opaque here.
+  const N=W*H,alpha=new Float32Array(N),seen=new Uint8Array(N),queue=new Uint32Array(N),samples=[[],[],[]];
+  for(let i=0;i<N;i++)alpha[i]=data[i*4+3]/255;
+  for(let k=0;k<64;k++)for(const i of [Math.floor(k*(W-1)/63), (H-1)*W+Math.floor(k*(W-1)/63), Math.floor(k*(H-1)/63)*W, Math.floor(k*(H-1)/63)*W+W-1]){
+    if(data[i*4+3]>240)for(let c=0;c<3;c++)samples[c].push(data[i*4+c]);
+  }
+  if(!samples[0].length)return alpha;
+  const bg=samples.map(a=>{a.sort((x,y)=>x-y);return a[a.length>>1];}),limit=Math.pow(tolerance/100*441.673,2);
+  let head=0,tail=0;
+  const visit=i=>{if(seen[i])return;seen[i]=1;const j=i*4,d=(data[j]-bg[0])**2+(data[j+1]-bg[1])**2+(data[j+2]-bg[2])**2;if(alpha[i]<.01||d<=limit){alpha[i]=0;queue[tail++]=i;}};
+  for(let x=0;x<W;x++){visit(x);visit((H-1)*W+x);}for(let y=0;y<H;y++){visit(y*W);visit(y*W+W-1);}
+  while(head<tail){const i=queue[head++],x=i%W,y=Math.floor(i/W);if(x)visit(i-1);if(x<W-1)visit(i+1);if(y)visit(i-W);if(y<H-1)visit(i+W);}
+  return alpha;
+}
+function stDistance(alpha,W,H){
+  // O(pixels) chamfer distance, a circular die-cut approximation, no huge kernels.
+  const d=new Float32Array(W*H),q=Math.SQRT2;
+  for(let i=0;i<d.length;i++)d[i]=alpha[i]>.2?0:1e8;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;let v=d[i];if(x)v=Math.min(v,d[i-1]+1);if(y)v=Math.min(v,d[i-W]+1);if(x&&y)v=Math.min(v,d[i-W-1]+q);if(y&&x<W-1)v=Math.min(v,d[i-W+1]+q);d[i]=v;}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;let v=d[i];if(x<W-1)v=Math.min(v,d[i+1]+1);if(y<H-1)v=Math.min(v,d[i+W]+1);if(x<W-1&&y<H-1)v=Math.min(v,d[i+W+1]+q);if(x&&y<H-1)v=Math.min(v,d[i+W-1]+q);d[i]=v;}
+  return d;
+}
+function stSelections(raw){
+  if(!Array.isArray(raw))return [];
+  return raw.slice(-128).filter(s=>s&&Array.isArray(s.points)&&s.points.length>=3).map(s=>({mode:['replace','add','subtract'].includes(s.mode)?s.mode:'replace',points:s.points.slice(0,2048).filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])).map(p=>[stClamp(p[0],0,1),stClamp(p[1],0,1)])})).filter(s=>s.points.length>=3);
+}
+function stFoldGeometry(b,p){
+  const [x,y,w,h]=b,right=p.corner.includes('r'),bottom=p.corner.includes('b'),sx=right?-1:1,sy=bottom?-1:1,c=[right?x+w:x,bottom?y+h:y];
+  const size=Math.min(w,h)*p.foldSize/100,angle=p.foldAngle*Math.PI/180;
+  const a=[c[0]+sx*size*1.414*Math.cos(angle),c[1]],z=[c[0],c[1]+sy*size*1.414*Math.sin(angle)];
+  const dx=z[0]-a[0],dy=z[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,dist=(c[0]-a[0])*nx+(c[1]-a[1])*ny;
+  // Affine reflection in the crease. The back is paper, not a translucent copy of art.
+  const k=p.fold==='tilt'?1.5:2;
+  const matrix=[1-k*nx*nx,-k*nx*ny,-k*nx*ny,1-k*ny*ny,k*nx*(a[0]*nx+a[1]*ny),k*ny*(a[0]*nx+a[1]*ny)];
+  const reflect=v=>[matrix[0]*v[0]+matrix[2]*v[1]+matrix[4],matrix[1]*v[0]+matrix[3]*v[1]+matrix[5]];
+  const tip=reflect(c);
+  const bend=p.curvature/100*dist*.22;
+  return {c,a,z,tip,control:[(a[0]+z[0])/2+nx*bend,(a[1]+z[1])/2+ny*bend],matrix};
+}
+/* STICKER_PURE_END */
+function stParams(raw){
+  const p={};for(const d of NODE_TYPES.stickerWorkshop.params){if(!d.key||d.type==='sec')continue;let v=raw&&raw[d.key];if(d.type==='num')v=Number.isFinite(Number(v))?stClamp(Number(v),d.min,d.max):d.def;else if(d.type==='enum')v=d.options.some(o=>o[0]===v)?v:d.def;else if(d.type==='color')v=/^#[0-9a-f]{6}$/i.test(v)?v:d.def;else v=stSelections(v);p[d.key]=v;}return p;
+}
+// CPU pixel processing and readback: avoid repeated GPU/CPU canvas transfers.
+function stCanvas(W,H){const cv=fx7NewCanvas(W,H);cv.getContext('2d',{willReadFrequently:true});return cv;}
+function stMask(W,H,p){
+  const mask=stCanvas(W,H),g=mask.getContext('2d'),shapes=stSelections(p.selection);
+  if(!shapes.length||shapes[0].mode==='subtract'){g.fillStyle='#fff';g.fillRect(0,0,W,H);}
+  for(const s of shapes){if(s.mode==='replace')g.clearRect(0,0,W,H);g.globalCompositeOperation=s.mode==='subtract'?'destination-out':'source-over';g.fillStyle='#fff';g.beginPath();s.points.forEach((v,i)=>i?g.lineTo(v[0]*W,v[1]*H):g.moveTo(v[0]*W,v[1]*H));g.closePath();g.fill();}
+  let out=mask;
+  if(p.feather>0){out=stCanvas(W,H);const c=out.getContext('2d');c.filter=`blur(${p.feather*Math.min(W,H)/100}px)`;c.drawImage(mask,0,0);}
+  if(p.invertSelection==='yes'){const inv=stCanvas(W,H),c=inv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.globalCompositeOperation='destination-out';c.drawImage(out,0,0);out=inv;}
+  return out;
+}
+function stBounds(data,W,H){let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(data[(y*W+x)*4+3]>32){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}return x1<0?[0,0,0,0]:[x0,y0,x1-x0+1,y1-y0+1];}
+function stRender(src,W,H,raw,exporting=false){
+  if(W*H>20000000||Math.max(W,H)>8192)throw Error('Adesivo: limite de 20 MP / 8192 px. Use PNG 1x ou reduza a entrada.');
+  const p=stParams(raw),unit=Math.min(W,H)/100,cv=stCanvas(W,H),g=cv.getContext('2d',{willReadFrequently:true});
+  // All geometry is relative to the canvas, so fast preview, full size and 2x
+  // use the same physical proportions. Original input is never overwritten.
+  const original=stCanvas(W,H),og=original.getContext('2d',{willReadFrequently:true});og.drawImage(src,0,0,W,H);
+  const pixels=og.getImageData(0,0,W,H),sd=pixels.data;
+  let alpha=p.cut==='edge'?stCutAlpha(sd,W,H,p.tolerance):Float32Array.from({length:W*H},(_,i)=>sd[i*4+3]/255);
+  if(p.softness)alpha=fx42Blur(alpha,W,H,Math.round(p.softness*unit));
+  for(let i=0;i<alpha.length;i++)sd[i*4+3]=Math.round(Math.min(sd[i*4+3]/255,alpha[i])*255);
+  og.putImageData(pixels,0,0);
+  g.save();g.translate(W/2,H/2);g.rotate(p.artRotation*Math.PI/180);g.scale(p.artScale/100*(p.flip==='x'?-1:1),p.artScale/100*(p.flip==='y'?-1:1));g.drawImage(original,-W/2,-H/2);g.restore();
+  const art=g.getImageData(0,0,W,H),ad=art.data;
+  alpha=Float32Array.from({length:W*H},(_,i)=>ad[i*4+3]/255);
+  if(p.rounding){const blurred=fx42Blur(alpha,W,H,Math.round(p.rounding*unit));for(let i=0;i<alpha.length;i++){alpha[i]=stClamp((blurred[i]-.3)/.4,0,1);ad[i*4+3]=Math.round(alpha[i]*255);}}
+  const distance=stDistance(alpha,W,H),under=g.createImageData(W,H),bd=under.data,hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),border=hex(p.borderColor),base=hex(p.baseColor);
+  for(let i=0;i<alpha.length;i++){
+    const a=alpha[i],edge=p.border>0?stClamp((p.border*unit-distance[i])/Math.max(.7,p.edgeSmooth*unit)+.5,0,1):0;
+    const outside=Math.max(0,edge-a),ba=p.base==='clear'?outside:Math.max(edge,a),color=distance[i]>0?border:base;
+    for(let c=0;c<3;c++)bd[i*4+c]=color[c];bd[i*4+3]=Math.round(ba*255);
+  }
+  g.putImageData(under,0,0);const artCv=stCanvas(W,H);artCv.getContext('2d').putImageData(art,0,0);g.drawImage(artCv,0,0);
+  const surface=g.getImageData(0,0,W,H),d=surface.data,mask=stMask(W,H,p).getContext('2d').getImageData(0,0,W,H).data;
+  const light=p.lightIntensity/100,lx=p.lightX/100,ly=p.lightY/100,scale=4+100/p.patternScale,temp=p.temperature/100;
+  // Layer order: base+art, masked material map, then specular detail. Deterministic
+  // 2D optical approximation; no animated foil texture or environment map.
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const j=(y*W+x)*4;if(!d[j+3])continue;
+    const u=x/W,v=y/H,r=Math.hypot(u-lx,v-ly),wave=(u*.8+v*.55)*scale+lx*2-ly*1.5;
+    const spec=Math.pow(Math.max(0,1-r/1.1),8)*light,noise=stNoise(Math.floor(u*W/Math.max(1,unit*p.patternScale/16)),Math.floor(v*H/Math.max(1,unit*p.patternScale/16)),p.seed);
+    const amount=p.mapIntensity/100*mask[j+3]/255*Math.min(1.5,light),shine=p.detail/100*spec*(p.base==='vinyl'?1.4:1);
+    for(let c=0;c<3;c++){
+      let target=d[j+c];
+      if(p.map==='holo')target=d[j+c]*.55+(Math.sin(wave*Math.PI*2+c*2.094)*.5+.5)*180;
+      if(p.map==='glitter')target=d[j+c]*(.65+noise*.3)+(noise>.93?255*spec:0);
+      if(p.map==='metal')target=(d[j]*.2126+d[j+1]*.7152+d[j+2]*.0722)*(.65+.6*Math.sin(wave*2)**2)+spec*90;
+      if(p.map==='matte')target=d[j+c]*.88+noise*12;
+      const warm=c===0?temp*18:c===2?-temp*18:0;
+      d[j+c]=stClamp(d[j+c]+(target-d[j+c])*amount+(255-d[j+c])*Math.min(.9,shine)+warm*shine,0,255);
+    }
+  }
+  g.putImageData(surface,0,0);const bounds=stBounds(d,W,H);
+  if(bounds[2]&&p.tear!=='none'&&p.tearDepth>0){
+    const [bx,by,bw,bh]=bounds,horizontal=['top','bottom'].includes(p.tear),length=horizontal?bw:bh,depth=p.tearDepth/100*Math.min(bw,bh),center=p.tearPosition/100*length,half=p.tearWidth/200*length;
+    const pt=(t,z)=>horizontal?[bx+t,p.tear==='top'?by+z:by+bh-z]:[p.tear==='left'?bx+z:bx+bw-z,by+t];
+    const inner=[];for(let i=0;i<=32;i++){const t=i/32;inner.push(pt(center-half+2*half*t,Math.sin(t*Math.PI)*depth*(.75+.25*p.fiber/100*(stNoise(i,3,p.seed)*2-1))));}
+    g.save();g.globalCompositeOperation='source-atop';g.beginPath();inner.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.strokeStyle='#fffdf5';g.lineWidth=Math.max(1,unit*.6);g.stroke();g.restore();
+    g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(...pt(center-half,-Math.max(W,H)));g.lineTo(...inner[0]);inner.forEach(v=>g.lineTo(...v));g.lineTo(...pt(center+half,-Math.max(W,H)));g.closePath();g.fill();g.restore();
+  }
+  if(bounds[2]&&p.fold!=='none'){
+    const f=stFoldGeometry(bounds,p),path=ctx=>{ctx.beginPath();ctx.moveTo(...f.a);ctx.lineTo(...f.c);ctx.lineTo(...f.z);ctx.quadraticCurveTo(...f.control,...f.a);ctx.closePath();};
+    const corner=stCanvas(W,H),cornerG=corner.getContext('2d');cornerG.save();path(cornerG);cornerG.clip();cornerG.drawImage(cv,0,0);cornerG.restore();
+    const cornerPixels=cornerG.getImageData(0,0,W,H);for(let i=3;i<cornerPixels.data.length;i+=4)cornerPixels.data[i]=cornerPixels.data[i]>32?255:0;cornerG.putImageData(cornerPixels,0,0);
+    // 2D peel: cut away the corner, reflect its geometry, render an OPAQUE
+    // unprinted backing. No mirrored front-art pixels can leak through the back.
+    g.save();g.globalCompositeOperation='destination-out';path(g);g.fill();g.restore();
+
+    g.save();g.globalCompositeOperation='source-atop';g.beginPath();g.moveTo(...f.a);g.quadraticCurveTo(...f.control,...f.z);g.strokeStyle=`rgba(0,0,0,${Math.min(.65,.22+.2*light)})`;g.lineWidth=unit*(1+p.curvature/30);g.filter=`blur(${unit*(.2+p.curvature/100)}px)`;g.stroke();g.restore();
+    const back=stCanvas(W,H),bg=back.getContext('2d');bg.save();bg.transform(...f.matrix);bg.drawImage(corner,0,0);bg.restore();bg.globalCompositeOperation='source-in';
+    const rgb=hex(p.backColor),shade=stClamp(.77+.13*light+.1*(.5-lx),.6,1),gradient=bg.createLinearGradient(...f.tip,...f.a);
+    gradient.addColorStop(0,`rgb(${rgb.map((v,i)=>Math.round(stClamp(v*shade+(i===0?temp*8:i===2?-temp*8:0),0,255))).join(',')})`);gradient.addColorStop(1,p.backColor);bg.fillStyle=gradient;bg.fillRect(0,0,W,H);
+    // Backing shadow uses the same light vector as the cast shadow.
+    g.save();g.shadowColor=`rgba(0,0,0,${.2*Math.min(1.5,light)})`;g.shadowBlur=unit*(.5+p.curvature/40);g.shadowOffsetX=(.5-lx)*unit*2;g.shadowOffsetY=(.5-ly)*unit*2;g.drawImage(back,0,0);g.restore();
+  }
+  const out=stCanvas(W,H),outG=out.getContext('2d');
+  if(p.shadow==='yes'&&(!exporting||p.exportShadow==='yes')){
+    const sh=stCanvas(W,H),sg=sh.getContext('2d');sg.drawImage(cv,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=`rgba(0,0,0,${p.shadowOpacity/100*Math.min(1.5,light)})`;sg.fillRect(0,0,W,H);
+    outG.save();outG.filter=`blur(${p.shadowBlur*unit}px)`;outG.drawImage(sh,(.5-lx)*2*p.shadowOffset*unit,(.5-ly)*2*p.shadowOffset*unit);outG.restore();
+  }
+  outG.drawImage(cv,0,0);out.stBounds=bounds.map((v,i)=>v/(i%2?H:W));return out;
+}
+function stRun(n,a){
+  return a?fxStudioRun(a,(src,W,H,p)=>{
+    // Interactive CPU work is capped at 480px. Return the editor's usual preview
+    // dimensions so fxTrackFull retains its existing full-resolution contract.
+    const k=FX_FAST?Math.min(1,480/Math.max(W,H)):1;
+    if(k<1){const w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),small=stCanvas(w,h);small.getContext('2d').drawImage(src,0,0,w,h);const rendered=stRender(small,w,h,p);n.ui.stBounds=rendered.stBounds;const cv=stCanvas(W,H);cv.getContext('2d').drawImage(rendered,0,0,W,H);return cv;}
+    const cv=stRender(src,W,H,p);n.ui.stBounds=cv.stBounds;return cv;
+  },n.params,[]):null;
+}
+function stExportCanvas(n,factor=Number(n.params.exportScale)||1){
+  const was=FX_FAST;try{
+    FX_FAST=false;const l=linkTo(n.id,0),source=l&&nodes.get(l.from);
+    // Direct untransformed Image input: preserve the actual uploaded dimensions,
+    // not Image's 2048px preview/resolution cap. Effect chains use evaluated pixels.
+    const original=source&&source.type==='image'&&tlIsIdentity(source.animVal||source.tf||tlNewTf())?getSource(source):null;
+    const a=original?null:l?evalSource(l):fxAutoSource();if(!original&&!a)throw Error('Conecte uma imagem.');
+    const src=original||fx7SrcCanvas(a),W=Math.round((original?(src.naturalWidth||src.width):a.w)*factor),H=Math.round((original?(src.naturalHeight||src.height):a.h)*factor);
+    if(W*H>20000000||Math.max(W,H)>8192)throw Error('PNG excede o limite de 20 MP / 8192 px. Use 1x ou reduza a entrada.');
+    const cv=stRender(src,W,H,n.params,true);
+    if(!tlIsIdentity(n.animVal||n.tf||tlNewTf())){
+      // Reuse the editor's existing 3D/timeline transform, including 2x offsets.
+      const e=acquire(W,H);let result=null;
+      try{fx4WriteCanvas(e,cv);const r=mkRes(e);r.fw=n.cache?.fw||W/factor;r.fh=n.cache?.fh||H/factor;result=animApply(n,r);return readResult(result);}finally{e.busy=false;if(result?.pooled)result.pooled.busy=false;}
+    }
+    return cv;
+  }finally{FX_FAST=was;requestRender();}
+}
+async function stExport(n){try{const cv=stExportCanvas(n),blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw Error('Não foi possível codificar PNG.');downloadBlob(blob,'oficina-de-adesivos.png');setStatus(`PNG RGBA: ${cv.width} × ${cv.height} px`);}catch(e){setStatus(e.message,true);}}
+
+// UI state is ephemeral; only material parameters and normalized vector selections
+// enter project JSON. The regular imageStore owns uploads, never this tool.
+var stSidebar=null,stOverlay=null,stSession=null;
+function stChanged(n,keys=[],save=false){for(const key of keys)if(n.ui[key])n.ui[key]();markDirty(n.id);requestRender();if(save)commit();}
+function stCloseSidebar(){
+  if(!stSidebar)return;const s=stSidebar;stSidebar=null;
+  if(s.home.isConnected&&nodes.get(s.node.id)===s.node)s.home.append(s.controls);
+  s.el.remove();
+}
+function stOpenSidebar(n,controls,home){
+  stCloseSidebar();const panel=E('aside','st-sidebar');panel.setAttribute('aria-label','sticker');
+  const head=E('div','st-bar'),title=E('strong','','sticker'),close=E('button','tbtn','Fechar');close.onclick=stCloseSidebar;head.append(title,close);panel.append(head,controls);document.body.append(panel);stSidebar={el:panel,node:n,controls,home};
+}
+function stFocus(n,tool='handles'){
+  if(stOverlay?.drag){if(stOverlay.el.hasPointerCapture(stOverlay.drag.id))stOverlay.el.releasePointerCapture(stOverlay.drag.id);stOverlay.drag=null;}
+  previewId=n.id;n.ui.stTool=tool;stSession={id:n.id,tool,pending:[]};
+  if(document.body.classList.contains('mobile'))document.getElementById('mGoPreview').click();
+  updateEyes();requestRender();setStatus(tool==='polygon'?'Lasso: clique nos vértices e em Finalizar seleção (ou duplo clique).':tool==='free'?'Lasso livre: arraste sobre o adesivo.':'Arraste ☀ para a luz e ◇ para o canto da dobra.');
+}
+function stFinishSelection(n){
+  const session=stSession;if(!session||session.id!==n.id||session.pending.length<3)return;
+  const shape={mode:n.params.selectionMode,points:session.pending.map(p=>[...p])},old=stSelections(n.params.selection);
+  if(shape.mode!=='replace'&&old.length>=128){setStatus('Limite de 128 seleções; limpe ou substitua a seleção.',true);return;}
+  n.params.selection=shape.mode==='replace'?[shape]:[...old,shape];session.pending=[];stChanged(n,[],true);
+}
+function stImport(n,file){
+  if(!file||!file.type.startsWith('image/')){setStatus('Escolha uma imagem PNG, JPEG, WebP ou GIF.',true);return;}
+  // Minimal extension: import into an ordinary Image node and wire it upstream.
+  let l=linkTo(n.id,0),source=l&&nodes.get(l.from);
+  if(!source||source.type!=='image'){source=createNode('image',n.x-270,n.y);connect(source.id,n.id,0);}
+  loadImageFile(source,file);stFocus(n);commit();
+}
+function stBuildControls(n,body){
+  const host=E('div','st-home'),box=E('div','st-controls');host.append(box);body.append(host);
+  const actions=E('div','st-bar'),edit=E('button','stk-btn','Painel lateral'),focus=E('button','stk-btn','Editar no Preview');
+  edit.onclick=()=>{stOpenSidebar(n,box,host);stFocus(n);};focus.onclick=()=>stFocus(n);actions.append(edit,focus);body.insertBefore(actions,host);
+  const tabs=E('div','st-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','sticker');box.append(tabs);
+  const pages=[],buttons=[];let page;
+  for(const p of NODE_TYPES.stickerWorkshop.params){
+    if(p.type==='sec'){
+      page=E('div','st-tabpage');page.dataset.tab=p.label;page.setAttribute('role','tabpanel');page.id='st-'+n.id+'-'+p.key;
+      const button=E('button','stk-btn',p.label);button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-controls',page.id);button.id=page.id+'-tab';page.setAttribute('aria-labelledby',button.id);
+      button.onclick=()=>{const index=buttons.indexOf(button);pages.forEach((el,i)=>{el.hidden=i!==index;buttons[i].setAttribute('aria-selected',String(i===index));});};
+      tabs.append(button);box.append(page);pages.push(page);buttons.push(button);continue;
+    }
+    if(p.hidden)continue;
+    const el=p.type==='num'?makeSlider(n,p,false):p.type==='enum'?makeEnum(n,p):makeColor(n,p);el.dataset.pkey=p.key;page.append(el);
+  }
+  pages.forEach((el,i)=>{el.hidden=i!==0;buttons[i].setAttribute('aria-selected',String(i===0));});
+  const file=E('input');file.type='file';file.accept='image/*';file.setAttribute('aria-label','Enviar imagem para adesivo');file.onchange=()=>{stImport(n,file.files[0]);file.value='';};pages[0].prepend(file);
+  const paste=E('button','stk-btn','Colar imagem');paste.onclick=async()=>{try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(type){const blob=await item.getType(type);stImport(n,new File([blob],'imagem-colada.png',{type}));return;}}setStatus('Copie uma imagem primeiro.',true);}catch(_){setStatus('Use Ctrl+V sobre o painel, ou envie/arraste o arquivo.',true);}};pages[0].append(paste,E('small','','Recorte por cor do fundo conectado às bordas, não IA. Fundos complexos precisam de alfa preparado. Arraste uma imagem aqui ou cole com Ctrl+V.'));
+  box.tabIndex=0;box.addEventListener('paste',e=>{const file=[...e.clipboardData.items].find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();if(file){e.preventDefault();e.stopPropagation();stImport(n,file);}});
+  for(const el of [host,box]){el.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();e.stopPropagation();}});el.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();e.stopPropagation();stImport(n,e.dataTransfer.files[0]);}});}
+  const tools=E('div','st-bar');for(const [label,tool]of [['Lasso poligonal','polygon'],['Lasso livre','free'],['Luz / dobra','handles'],['Pan / transform','off']]){const b=E('button','stk-btn',label);b.onclick=()=>stFocus(n,tool);tools.append(b);}
+  const finish=E('button','stk-btn','Finalizar seleção');finish.onclick=()=>stFinishSelection(n);
+  const clear=E('button','stk-btn','Limpar seleção');clear.onclick=()=>{n.params.selection=[];if(stSession)stSession.pending=[];stChanged(n,[],true);};pages[2].append(tools,finish,clear,E('small','','Sem seleção = mapa em todo o adesivo. Feather suaviza para ambos os lados. O mapa sempre é limitado pelo alfa do adesivo.'));
+  pages[3].append(E('small','','Dobra 2D simulada, não malha 3D. Verso de papel opaco, sem copiar a arte frontal. Ative um modo e use Editar no Preview para arrastar o canto.'));
+  const exp=E('button','btn','Exportar PNG transparente');exp.onclick=()=>stExport(n);box.append(exp,E('small','','PNG usa a imagem original quando ligada diretamente; cadeias de efeitos usam a resolução avaliada. 2x é ampliação, não recuperação de detalhes. Máximo 20 MP / 8192 px. Bordas e sombras que ultrapassam a tela são cortadas.'));
+  // A sidebar is screen-space, unlike graph controls; adjust drag sensitivity to
+  // avoid inheriting graph zoom. Number typing remains the existing editor widget.
+  for(const slider of box.querySelectorAll('.ctrl'))slider.addEventListener('pointerdown',()=>{if(stSidebar&&stSidebar.controls===box)slider.style.touchAction='none';});
+}
+function stOverlayPoint(e,geo,limit=true){const p=geo.unproject(e.clientX,e.clientY);return limit?p.map(v=>stClamp(v,0,1)):p;}
+function stProjection(n,W,H,geo){
+  const v=n.animVal||n.tf||tlNewTf(),inverse=tlIsIdentity(v)?null:tlHomography(v,W,H),forward=inverse?tlInv3(inverse):null;
+  const apply=(matrix,x,y)=>{if(!matrix)return [x,y];const z=matrix[2][0]*x+matrix[2][1]*y+matrix[2][2];return [(matrix[0][0]*x+matrix[0][1]*y+matrix[0][2])/z,(matrix[1][0]*x+matrix[1][1]*y+matrix[1][2])/z];};
+  return {
+    project:(u,v)=>{const [x,y]=apply(forward,(u-.5)*W,(.5-v)*H);return [geo.ox+(x/W+.5)*geo.w,geo.oy+(.5-y/H)*geo.h];},
+    unproject:(x,y)=>{const [u,v]=apply(inverse,((x-geo.ox)/geo.w-.5)*W,(.5-(y-geo.oy)/geo.h)*H);return [u/W+.5,.5-v/H];}
+  };
+}
+function stOverlayEvent(e){
+  const ov=stOverlay,s=stSession,n=s&&nodes.get(s.id);if(!ov||!n||n!==previewNode()||!ov.geo)return;
+  const point=stOverlayPoint(e,ov.geo);
+  if(e.type==='pointerdown'){
+    const handle=e.target.dataset.handle;
+    if(!handle&&!['polygon','free'].includes(s.tool))return;
+    e.preventDefault();e.stopPropagation();
+    if(!handle&&s.tool==='polygon'){if(e.detail===2){stFinishSelection(n);return;}if(s.pending.length<2048)s.pending.push(point);stDrawOverlay(cgLastRes,false);return;}
+    ov.drag={handle,start:JSON.parse(JSON.stringify(n.params)),id:e.pointerId};ov.el.setPointerCapture(e.pointerId);
+    if(!handle)s.pending=[point];
+  }else if(e.type==='pointermove'){
+    if(!ov.drag)return;e.preventDefault();e.stopPropagation();
+    if(ov.drag.handle==='light'){const p=stOverlayPoint(e,ov.geo,false);n.params.lightX=stClamp(p[0]*100,-50,150);n.params.lightY=stClamp(p[1]*100,-50,150);stChanged(n,['lightX','lightY']);}
+    else if(ov.drag.handle==='fold'){
+      const b=n.ui.stBounds||[0,0,1,1],right=point[0]>b[0]+b[2]/2,bottom=point[1]>b[1]+b[3]/2;
+      n.params.corner=(bottom?'b':'t')+(right?'r':'l');
+      const dx=Math.abs(point[0]-(b[0]+(right?b[2]:0)))*ov.geo.w,dy=Math.abs(point[1]-(b[1]+(bottom?b[3]:0)))*ov.geo.h;
+      n.params.foldSize=stClamp(Math.hypot(dx,dy)/Math.max(1,Math.min(b[2]*ov.geo.w,b[3]*ov.geo.h))*100,2,45);n.params.foldAngle=stClamp(Math.atan2(dy,dx)*180/Math.PI,15,75);stChanged(n,['corner','foldSize','foldAngle']);
+    }else if(s.pending.length<2048){const last=s.pending[s.pending.length-1];if(Math.hypot(point[0]-last[0],point[1]-last[1])>.002)s.pending.push(point);stDrawOverlay(cgLastRes,false);}
+  }else if((e.type==='pointerup'||e.type==='pointercancel')&&ov.drag){
+    e.preventDefault();e.stopPropagation();const drag=ov.drag;ov.drag=null;
+    if(e.type==='pointercancel'){n.params=drag.start;s.pending=[];stChanged(n,Object.keys(n.params));}
+    else if(drag.handle)commit();else stFinishSelection(n);
+    if(ov.el.hasPointerCapture(e.pointerId))ov.el.releasePointerCapture(e.pointerId);requestRender();
+  }
+}
+function stDrawOverlay(res,full){
+  if(stSidebar&&nodes.get(stSidebar.node.id)!==stSidebar.node)stCloseSidebar();
+  const n=previewNode(),s=stSession,active=res&&!full&&n&&n.type==='stickerWorkshop'&&s&&s.id===n.id&&s.tool!=='off'&&!n.bypass;
+  if(!active){if(stOverlay)stOverlay.el.style.display='none';return;}
+  if(!stOverlay){
+    const svg=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;};
+    const el=svg('svg',{'class':'st-overlay','aria-label':'Seleção, luz e dobra do adesivo'}),surface=svg('path',{fill:'transparent'}),path=svg('path',{fill:'none',stroke:'#65e9ff','stroke-width':1.5,'pointer-events':'none'}),pending=svg('path',{fill:'rgba(255,230,100,.15)',stroke:'#ffe664','stroke-width':2,'pointer-events':'none'});
+    const light=svg('g',{'data-handle':'light',tabindex:0,role:'img','aria-label':'Arrastar luz'}),fold=svg('g',{'data-handle':'fold',tabindex:0,role:'img','aria-label':'Arrastar canto da dobra'});
+    for(const [group,text]of [[light,'☀'],[fold,'◇']]){const c=svg('circle',{r:13,fill:'#20242b',stroke:'#ffe664','stroke-width':2}),t=svg('text',{'text-anchor':'middle',y:5,fill:'#fff','font-size':17,'pointer-events':'none'});t.textContent=text;group.append(c,t);group.style.pointerEvents='all';group.style.cursor='grab';c.dataset.handle=group.dataset.handle;}
+    el.append(surface,path,pending,light,fold);glCanvas.parentElement.append(el);stOverlay={el,surface,path,pending,light,fold};
+    for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])el.addEventListener(type,stOverlayEvent);
+    el.addEventListener('dblclick',e=>{if(stSession?.tool==='polygon'){e.preventDefault();e.stopPropagation();const node=nodes.get(stSession.id);if(node)stFinishSelection(node);}});
+    // Forward wheel to the original canvas listener; no alternative camera API.
+    el.addEventListener('wheel',e=>{e.preventDefault();glCanvas.dispatchEvent(new WheelEvent('wheel',{deltaY:e.deltaY,deltaX:e.deltaX,clientX:e.clientX,clientY:e.clientY,ctrlKey:e.ctrlKey,bubbles:true,cancelable:true}));},{passive:false});
+  }
+  const ov=stOverlay,rect=glCanvas.getBoundingClientRect(),W=res.fw||res.w,H=res.fh||res.h,scale=Math.min(rect.width/W,rect.height/H)*pv.zoom,w=W*scale,h=H*scale,ox=rect.width/2+pv.panX-w/2,oy=rect.height/2+pv.panY-h/2;
+  ov.geo={ox:rect.left+ox,oy:rect.top+oy,w,h};Object.assign(ov.geo,stProjection(n,W,H,ov.geo));ov.el.style.display='';ov.el.setAttribute('viewBox',`0 0 ${Math.max(1,rect.width)} ${Math.max(1,rect.height)}`);
+  ov.surface.style.pointerEvents=['polygon','free'].includes(s.tool)?'all':'none';ov.surface.style.cursor='crosshair';
+  const local=p=>{const v=ov.geo.project(p[0],p[1]);return [v[0]-rect.left,v[1]-rect.top];};
+  const path=points=>points.map((p,i)=>(i?'L':'M')+local(p).join(' ')).join(' ')+' Z';
+  ov.surface.setAttribute('d',path([[0,0],[1,0],[1,1],[0,1]]));
+  ov.path.setAttribute('d',stSelections(n.params.selection).map(v=>path(v.points)).join(' '));ov.pending.setAttribute('d',s.pending.length?path(s.pending):'');
+  const p=stParams(n.params),b=n.ui.stBounds||[0,0,1,1],f=stFoldGeometry([b[0]*w,b[1]*h,b[2]*w,b[3]*h],p);
+  ov.light.setAttribute('transform',`translate(${local([p.lightX/100,p.lightY/100]).join(' ')})`);ov.fold.setAttribute('transform',`translate(${local([(f.a[0]+f.z[0])/2/w,(f.a[1]+f.z[1])/2/h]).join(' ')})`);
+  ov.light.style.display=s.tool==='handles'?'':'none';ov.fold.style.display=s.tool==='handles'&&p.fold!=='none'?'':'none';
+}
+
+
 /* COMPOSITION_GRID_PURE_START */
 const CG_TYPES = ['Columns','Modular','Concentric','Radial','Rectangle Armature','Golden Frames','Bento','Hierarchical','Rule of Fifths','Ratio Frame',"Villard's Diagram",'Dot Grid','Isometric','Triangular','Hexagonal','Diagonal'];
 function cgNormalize(raw = {}) {
@@ -32609,6 +32933,7 @@ function crtParamRow(n, p, el) {
   return wrap;
 }
 function buildControls(n, body) {
+  if(n.type === 'stickerWorkshop') { stBuildControls(n, body); return; }
   let destino = body;                          // 3.8.0: seção recolhível corrente
   // Custom editors move the SAME controls into the shared sections below.
   const custom = ['halfmode', 'vandal', 'ascii'].includes(n.type) || (n.type === 'distressor' && EE_DOCK_H);
@@ -32751,10 +33076,11 @@ function makeSlider(n, p, keyable) {
     e.stopPropagation();
     e.preventDefault();
     selectFromControl(n);
+    if(n.type==='stickerWorkshop')wrap.setPointerCapture(e.pointerId);
     const startX = e.clientX, startV = n.params[p.key], w = wrap.clientWidth || 1;
     let moved = false;
     const onMove = ev => {
-      const dx = (ev.clientX - startX) / view.zoom;
+      const dx = (ev.clientX - startX) / (wrap.closest('.st-sidebar') ? 1 : view.zoom);
       if (!moved && Math.abs(dx) < 2) return;
       moved = true;
       const k = ev.shiftKey ? 0.1 : 1;
@@ -38254,6 +38580,7 @@ function bypassShapeHalftone(data, rawLinks) {
 }
 
 function restoreGraph(data) {
+  stCloseSidebar();stSession=null;if(stOverlay){stOverlay.drag=null;stOverlay.el.style.display='none';}
   compositionGrid=cgNormalize(data.compositionGrid);cgCache=null;
   cgDraw(null);
   if(cgPanel){cgPanel.remove();cgPanel=null;}

@@ -6,10 +6,10 @@ import {registryContext,html,slice} from './registry-kit.mjs';
 const ctx=registryContext();
 vm.runInContext(slice('/* NODE_GROUPS_START */','/* NODE_GROUPS_END */')+';this.layout=NODE_CONTROL_LAYOUT;this.plan=nodeControlParams;',ctx);
 const golden=JSON.parse(fs.readFileSync(new URL('./fixtures/node-contract-1.40.0.json',import.meta.url)));
-assert.deepEqual(Object.keys(ctx.registry),Object.keys(golden));
+assert.deepEqual(Object.keys(ctx.registry).filter(k=>k!=='stickerWorkshop'),Object.keys(golden));
 let grouped=0,flat=0;
 for(const [type,def] of Object.entries(ctx.registry)){
- assert.equal(createHash('sha256').update(JSON.stringify(def)).digest('hex'),golden[type],type+': exact 1.40.0 registry contract');
+ if(type!=='stickerWorkshop')assert.equal(createHash('sha256').update(JSON.stringify(def)).digest('hex'),golden[type],type+': exact 1.40.0 registry contract');
  assert(Object.hasOwn(ctx.layout,type),type+': explicitly audited');
  const groups=ctx.layout[type],params=def.params.filter(p=>p.type!=='sec');
  if(!groups.length){flat++;assert(params.length<=3,type+': intentionally flat small node');continue;}
